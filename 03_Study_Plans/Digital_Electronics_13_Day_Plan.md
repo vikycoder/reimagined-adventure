@@ -7,7 +7,7 @@ This plan covers the whole of **Section 5** of the GATE 2027 EC syllabus (`00_Sy
 It is meant to be done **after** (or alongside the last days of) the 20-day plan for Networks, Signals and Control, in the same style: a read-and-solve day with a concept note, solved past-year questions and 20 conceptual questions. The topics are mostly independent of Networks, Signals and Control, so it can also be done first.
 
 **Notes** = `01_Notes/GateOPedia_EC_ShortNotes_PW_2022.pdf`, chapter 5 "Digital Electronics" (page numbers as printed in the notes, 5.1 – 5.82) and, for D12 only, chapter 10 "Computer Organization" (10.1 – 10.20). The notes do **not** cover static CMOS gates, hazards, timing analysis (beyond the definitions of setup and hold time), IEEE-754 floating point, memories (ROM, SRAM, DRAM) or ADC details beyond a few lines, and they cover computer organization only in outline (registers, instruction formats, addressing modes, CPI and MIPS, the basic pipelining formulas; nothing on the data path, the control unit or pipeline hazards); those days say so and the concept notes carry the material.
-**PYQs** = previous-year questions from `02_Previous_Year_Papers/` (2019–2026): about 48 digital questions in eight papers, solved in the notes with the official answers.
+**PYQs** = previous-year questions from `02_Previous_Year_Papers/` (2019–2026): 54 digital questions in eight papers, solved in the notes with the official answers.
 
 ## Daily routine (about 5–6 hours)
 

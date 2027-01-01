@@ -147,6 +147,23 @@ for lab, (x, y) in (('A', (7, 5)), ('B', (8, 6)), ('C', (6, 4)), ('D', (9, 7))):
         ok = False
     print(f'      option ({lab}) x = {x}, y = {y}: {ok}')
 
+# 2024 Q29 : x^2 - 12x + 37 = 0 in base r has x = 8 as a solution; the numerals 12 and 37 are read in base r
+def numeral(digits, r):
+    """Value of a digit list read in base r (int() stops at base 36, so do it by hand)."""
+    v = 0
+    for d in digits:
+        assert d < r, 'digit out of range for the base'
+        v = v * r + d
+    return v
+
+rs = [r for r in range(9, 200) if 8 * 8 - numeral([1, 2], r) * 8 + numeral([3, 7], r) == 0]
+check('2024 Q29 [key 11]: the only base r (9 to 199) in which x = 8 solves x^2 - 12x + 37 = 0 (numerals 12 and 37 read in base r)', rs, [11])
+check('   in base 11 the numerals are 12 -> 13 and 37 -> 40, and the roots of x^2 - 13x + 40 are 5 and 8',
+      (numeral([1, 2], 11), numeral([3, 7], 11), [x for x in range(0, 40) if x * x - 13 * x + 40 == 0]), (13, 40, [5, 8]))
+check('   Vieta: roots 8 and s give 8 + s = r + 2 and 8 s = 3r + 7, so s = r - 6 and 5r = 55', [(r, r - 6) for r in range(9, 200) if 8 * (r - 6) == 3 * r + 7], [(11, 5)])
+check('   read as a decimal equation (r = 10) the same polynomial gives 64 - 96 + 37 = 5, not 0', 8 * 8 - 12 * 8 + 37, 5)
+print('      value of x^2 - 12x + 37 at x = 8 for r = 9, 10, 11, 12, 13:', [8 * 8 - numeral([1, 2], r) * 8 + numeral([3, 7], r) for r in (9, 10, 11, 12, 13)])
+
 # ================================================================================ 4. codes
 # BCD addition with the +6 correction, exhaustive over two-digit BCD operands
 bad = 0

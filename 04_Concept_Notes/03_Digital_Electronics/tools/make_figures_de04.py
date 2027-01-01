@@ -579,10 +579,7 @@ def fig_q14():
 
 
 # ====================================================================================== 11. 2019 Q40 and 2022 Q20: pass transistors charging a capacitor
-def fig_pyq_pass():
-    fig, axs = plt.subplots(1, 4, figsize=(16.0, 5.6), dpi=170, gridspec_kw={'width_ratios': [10.0, 7.2, 7.2, 7.2]})
-    ylim = (-4.4, 8.9)
-
+def _pass_tools():
     def rail(ax, x0, x1, y, label):
         line(ax, [(x0, y), (x1, y)], WIRE_C, 2.4)
         text(ax, (x0 + x1) / 2, y + 0.42, label, size=11.5, weight='bold')
@@ -592,10 +589,16 @@ def fig_pyq_pass():
         c_top, c_bot = capacitor(ax, x, y_top - h / 2, h=h)
         gnd(ax, x, c_bot[1])
         return c_bot[1]
+    return rail, cap_to_ground
 
-    # ---- 2019 Q40, circuit 1
-    ax = axs[0]
-    setup(ax, (-2.6, 7.4), ylim, '2019 Q40, circuit 1  ($V_{Tn}$ = 0.6 V)')
+
+PASS_YLIM = (-4.4, 8.9)
+
+
+def _panel_q40_1(ax):
+    rail, cap_to_ground = _pass_tools()
+    # 2019 Q40, circuit 1
+    setup(ax, (-2.6, 7.4), PASS_YLIM, '2019 Q40, circuit 1  ($V_{Tn}$ = 0.6 V)')
     t1 = mos(ax, 0.0, 5.0, 'n', gate='3 V')
     t2 = mos(ax, 4.6, 2.2, 'n', gate=None)
     rail(ax, t1['T'][0], t2['T'][0], 7.4, '3 V')
@@ -612,9 +615,12 @@ def fig_pyq_pass():
     g = cap_to_ground(ax, t2['B'][0], 0.2)
     text(ax, 2.4, -3.2, 'X = 3 − 0.6;  it is the gate of the second device', size=9.5, color=GREY)
     text(ax, 2.4, -3.8, '$V_{out1}$ = 2.4 − 0.6 = 1.8 V (two drops)', size=10.5, weight='bold')
-    # ---- 2019 Q40, circuit 2
-    ax = axs[1]
-    setup(ax, (-2.6, 4.6), ylim, '2019 Q40, circuit 2  ($V_{Tn}$ = 0.6 V)')
+
+
+def _panel_q40_2(ax):
+    rail, cap_to_ground = _pass_tools()
+    # 2019 Q40, circuit 2
+    setup(ax, (-2.6, 4.6), PASS_YLIM, '2019 Q40, circuit 2  ($V_{Tn}$ = 0.6 V)')
     ys = (5.7, 3.3, 0.9)
     ms = [mos(ax, 0.0, y, 'n', gate='3 V') for y in ys]
     rail(ax, ms[0]['T'][0] - 0.6, ms[0]['T'][0] + 0.6, 7.4, '3 V')
@@ -630,9 +636,12 @@ def fig_pyq_pass():
     cap_to_ground(ax, ms[-1]['B'][0], -0.6, h=1.4)
     text(ax, 1.0, -3.2, 'all three gates at 3 V', size=9.5, color=GREY)
     text(ax, 1.0, -3.8, '$V_{out2}$ = 2.4 V (one drop only)', size=10.5, weight='bold')
-    # ---- 2022 Q20, nMOS
-    ax = axs[2]
-    setup(ax, (-2.6, 4.6), ylim, '2022 Q20, nMOS  ($V_T$ = +1 V)')
+
+
+def _panel_q20_n(ax):
+    rail, cap_to_ground = _pass_tools()
+    # 2022 Q20, nMOS
+    setup(ax, (-2.6, 4.6), (-1.8, 8.0), '2022 Q20, nMOS  ($V_T$ = +1 V)')
     m = mos(ax, 0.0, 4.2, 'n', gate='5 V')
     rail(ax, m['T'][0] - 0.6, m['T'][0] + 0.6, 6.6, '5 V')
     line(ax, [m['T'], (m['T'][0], 6.6)], NMOS_C, 1.9)
@@ -641,11 +650,14 @@ def fig_pyq_pass():
     line(ax, [(m['B'][0], 2.4), (2.4, 2.4)], WIRE_C, 1.7)
     text(ax, 2.55, 2.4, '$V_1$', ha='left', size=11.5, weight='bold')
     cap_to_ground(ax, m['B'][0], 2.0, h=1.6)
-    text(ax, 1.0, -3.2, 'stops when $V_{GS} = V_T$', size=9.5, color=GREY)
-    text(ax, 1.0, -3.8, '$V_1$ = 5 − 1 = 4 V (weak 1)', size=10.5, weight='bold')
-    # ---- 2022 Q20, pMOS
-    ax = axs[3]
-    setup(ax, (-2.6, 4.6), ylim, '2022 Q20, pMOS  ($V_T$ = −1 V)')
+    text(ax, 1.0, -0.45, 'stops when $V_{GS} = V_T$', size=9.5, color=GREY)
+    text(ax, 1.0, -1.15, '$V_1$ = 5 − 1 = 4 V (weak 1)', size=10.5, weight='bold')
+
+
+def _panel_q20_p(ax):
+    rail, cap_to_ground = _pass_tools()
+    # 2022 Q20, pMOS
+    setup(ax, (-2.6, 4.6), (-1.8, 8.0), '2022 Q20, pMOS  ($V_T$ = −1 V)')
     m = mos(ax, 0.0, 4.2, 'p', gate='−5 V')
     rail(ax, m['T'][0] - 0.6, m['T'][0] + 0.6, 6.6, '5 V')
     line(ax, [m['T'], (m['T'][0], 6.6)], PMOS_C, 1.9)
@@ -654,9 +666,19 @@ def fig_pyq_pass():
     line(ax, [(m['B'][0], 2.4), (2.4, 2.4)], WIRE_C, 1.7)
     text(ax, 2.55, 2.4, '$V_2$', ha='left', size=11.5, weight='bold')
     cap_to_ground(ax, m['B'][0], 2.0, h=1.6)
-    text(ax, 1.0, -3.2, '$V_{SG}$ = 10 V, stops at $V_{SD}$ = 0', size=9.5, color=GREY)
-    text(ax, 1.0, -3.8, '$V_2$ = 5 V (strong 1)', size=10.5, weight='bold')
-    save(fig, 'de04_pyq_pass.png')
+    text(ax, 1.0, -0.45, '$V_{SG}$ = 10 V, stops at $V_{SD}$ = 0', size=9.5, color=GREY)
+    text(ax, 1.0, -1.15, '$V_2$ = 5 V (strong 1)', size=10.5, weight='bold')
+
+
+def fig_pyq_pass():
+    fig, axs = plt.subplots(1, 2, figsize=(9.4, 5.6), dpi=170, gridspec_kw={'width_ratios': [10.0, 7.2]})
+    _panel_q40_1(axs[0])
+    _panel_q40_2(axs[1])
+    save(fig, 'de04_pyq_2019q40.png')
+    fig, axs = plt.subplots(1, 2, figsize=(8.2, 5.6), dpi=170)
+    _panel_q20_n(axs[0])
+    _panel_q20_p(axs[1])
+    save(fig, 'de04_pyq_2022q20.png')
 
 
 # ====================================================================================== 12. 2019 Q53: sizing an inverter for V_M = V_DD / 2
@@ -672,7 +694,7 @@ def fig_q53():
         ax.plot([t[0] for t in pts], [t[1] for t in pts], color=col, lw=2.4 if ratio == 0.225 else 1.6, ls=ls, label=lab)
     ax.plot([0, vdd_], [0, vdd_], color=ORANGE, lw=1.3, label=r'$V_{out}=V_{in}$')
     ax.plot([1.5], [1.5], 'o', color=ORANGE, ms=9, zorder=7)
-    ax.annotate(r'$V_M=V_{DD}/2=1.5$ V' + '\nat (W/L)$_n$/(W/L)$_p$ = 0.225', (1.5, 1.5), xytext=(1.8, 0.35), fontsize=10.5, color=ORANGE,
+    ax.annotate(r'$V_M=V_{DD}/2=1.5$ V' + '\nat (W/L)$_n$/(W/L)$_p$\n= 0.225', (1.5, 1.5), xytext=(1.95, 0.22), fontsize=10.5, color=ORANGE,
                 arrowprops=dict(arrowstyle='->', color=ORANGE, lw=1.3))
     ax.set_xlim(0, vdd_)
     ax.set_ylim(0, 3.15)
@@ -684,7 +706,7 @@ def fig_q53():
     ax2.plot(xs, [C.v_m(**pars(x)) for x in xs], color='#111111', lw=2.2)
     ax2.axhline(1.5, color=ORANGE, lw=1.2, ls=':')
     ax2.axvspan(0.210, 0.230, color=GREEN, alpha=0.25, lw=0, label='official key: 0.210 to 0.230')
-    for x, col, lab, tx, ty in ((0.225, GREEN, '0.225', 0.30, 1.64), (0.3, PURPLE, '0.300', 0.43, 1.57), (0.4, GREY, '0.400', 0.55, 1.50)):
+    for x, col, lab, tx, ty in ((0.225, GREEN, '0.225', 0.30, 1.64), (0.3, PURPLE, '0.300', 0.43, 1.57), (0.4, GREY, '0.400', 0.52, 1.44)):
         v = C.v_m(**pars(x))
         ax2.plot([x], [v], 'o', color=col, ms=8, zorder=7)
         ax2.annotate(f'{lab}:  $V_M$ = {v:.3f} V', (x, v), xytext=(tx, ty), fontsize=9.5, color=col, arrowprops=dict(arrowstyle='-', color=col, lw=0.9))

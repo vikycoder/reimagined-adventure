@@ -6,9 +6,9 @@
 **Companion:** `DE01_Conceptual_Questions.md`, 20 GATE-style conceptual questions with solutions
 **Needs from earlier days:** nothing. This is where the Digital course starts.
 
-> **Why this day matters.** Only **three** past questions (**5 marks**) are purely about number systems: 2020 Q38 (one bit pattern read in three signed systems), 2021 Q11 (an unknown-base equation) and 2026 Q45 (the 10's complement). But the material is assumed everywhere else: 2's complement is the language of adders and ALUs (D5, D12), Gray code labels K-maps (D3) and counters (D9), BCD appears in counters and displays (D9), the output code of an ADC is a binary number (D11), and floating point returns in computer organization (D12). A wrong sign convention here costs marks in six later days.
+> **Why this day matters.** Only **four** past questions (**6 marks**) are purely about number systems: 2020 Q38 (one bit pattern read in three signed systems), 2021 Q11 (an unknown-base equation), 2024 Q29 (a quadratic equation whose numerals are in an unknown base) and 2026 Q45 (the 10's complement). But the material is assumed everywhere else: 2's complement is the language of adders and ALUs (D5, D12), Gray code labels K-maps (D3) and counters (D9), BCD appears in counters and displays (D9), the output code of an ADC is a binary number (D11), and floating point returns in computer organization (D12). A wrong sign convention here costs marks in six later days.
 
-Every number in this note is re-checked by `tools/verify_de01.py`. The signed-number rules are tested **exhaustively** (every 4-bit and 8-bit pattern, and all 65,536 pairs of 8-bit operands for the overflow rule), the BCD correction on all 10,000 two-digit sums, and the IEEE-754 claims against the machine's own float32 and float64 arithmetic. All three past-year answers match the official keys in `02_Previous_Year_Papers/`.
+Every number in this note is re-checked by `tools/verify_de01.py`. The signed-number rules are tested **exhaustively** (every 4-bit and 8-bit pattern, and all 65,536 pairs of 8-bit operands for the overflow rule), the BCD correction on all 10,000 two-digit sums, and the IEEE-754 claims against the machine's own float32 and float64 arithmetic. All four past-year answers match the official keys in `02_Previous_Year_Papers/`.
 
 ## How to use this note
 
@@ -17,7 +17,7 @@ Every number in this note is re-checked by `tools/verify_de01.py`. The signed-nu
 | 1 | Read §1–§2 (bases, signed representations). **Cover the table of §2.1 and rebuild it for 4 bits yourself** | 60 min |
 | 2 | Read §3–§4 (complements, carry and overflow). Do the three overflow examples before reading the answers | 50 min |
 | 3 | Read §5 (codes) and §6 (fixed and floating point) | 60 min |
-| 4 | Do §7: the three past-year questions. Try each one first | 25 min |
+| 4 | Do §7: the four past-year questions. Try each one first | 30 min |
 | 5 | Do §8 practice problems, then read §9 (mistakes) | 40 min |
 | 6 | Take the **20 conceptual questions** (timed, then review the ones you missed) | 40 min |
 | 7 | Copy §10 onto your Digital formula sheet | 15 min |
@@ -52,7 +52,7 @@ A fraction terminates in binary only if its denominator (in lowest terms) is a p
 
 `101101.11₂ = 101 101 . 110 = 55.6₈ = 0010 1101 . 1100 = 2D.C₁₆`.
 
-**Unknown-base equations.** Expand both sides in the unknown base(s) and solve. In 2021 Q11 (§7), `(1235)ₓ = (3033)ᵧ` has digits up to 5 and 3, so `x ≥ 6` and `y ≥ 4`, and only `x = 8`, `y = 6` works (both sides equal 669). A product such as `5 × 5 = 31` in base `x` means `25 = 3x + 1`, so `x = 8`.
+**Unknown-base equations.** Expand both sides in the unknown base(s) and solve. In 2021 Q11 (§7), `(1235)ₓ = (3033)ᵧ` has digits up to 5 and 3, so `x ≥ 6` and `y ≥ 4`, and only `x = 8`, `y = 6` works (both sides equal 669). A product such as `5 × 5 = 31` in base `x` means `25 = 3x + 1`, so `x = 8`. If the **coefficients** of an equation are numerals too, read them in the unknown base as well: in 2024 Q29 (§7), `x² − 12x + 37 = 0` with the root `x = 8` becomes `64 − 8(r + 2) + (3r + 7) = 0`, so `r = 11`.
 
 **Counting bits.** `n` bits give `2ⁿ` patterns: an unsigned `n`-bit number lies in `0 … 2ⁿ − 1` (12 bits: `0 … 4095`). To distinguish `N` things you need `⌈log₂ N⌉` bits: 5000 values need 13 bits (`2¹² = 4096 < 5000 ≤ 8192`).
 
@@ -231,7 +231,8 @@ Papers and keys: `02_Previous_Year_Papers/<year>/`. **Try each question from the
 |---|---|---|---|---|
 | 1 | 2020 Q38 (MCQ) | 2 | A | One pattern, three signed representations, then 6-bit 2's complement |
 | 2 | 2021 Q11 (MCQ) | 1 | B | An equation in two unknown bases |
-| 3 | 2026 Q45 (MCQ) | 2 | B | The 10's complement of a 2-digit number |
+| 3 | 2024 Q29 (NAT) | 1 | 11 | A quadratic whose numerals are written in the unknown base |
+| 4 | 2026 Q45 (MCQ) | 2 | B | The 10's complement of a 2-digit number |
 
 ### 2020 Q38: one pattern, three signed systems
 ![2020 q38](figures/de01_pyq_2020q38.png)
@@ -248,6 +249,18 @@ Papers and keys: `02_Previous_Year_Papers/<year>/`. **Try each question from the
 `(1235)ₓ = (3033)ᵧ`, where `x` and `y` are the bases. Options: (A) `x = 7, y = 5`; (B) `x = 8, y = 6`; (C) `x = 6, y = 4`; (D) `x = 9, y = 7`.
 
 The digits 5 and 3 force `x ≥ 6` and `y ≥ 4`. Test the options by expanding: for `x = 8`, `(1235)₈ = 512 + 2·64 + 3·8 + 5 = 669`; for `y = 6`, `(3033)₆ = 3·216 + 0 + 3·6 + 3 = 669`. They are equal: **option (B)**. (The other options give unequal values; a search over all bases confirms that `(8, 6)` is the only solution.)
+
+### 2024 Q29: a quadratic in an unknown base
+
+In a number system of base `r`, the equation `x² − 12x + 37 = 0` has `x = 8` as one of its solutions. The value of `r` is ____. (NAT; the official answer is 11.)
+
+The numerals `12` and `37` are written in base `r`, so `12ᵣ = r + 2` and `37ᵣ = 3r + 7`. (The digit 7 forces `r ≥ 8` and the digit 8 of the root forces `r ≥ 9`; the numeral 8 is the number 8 in every base above 8.) Substitute `x = 8`:
+
+```
+64 − 8(r + 2) + (3r + 7) = 0    →    55 − 5r = 0    →    r = 11
+```
+
+**Answer: 11.** Check: in base 11 the equation reads `x² − 13x + 40 = 0` (`12₁₁ = 13`, `37₁₁ = 40`), which factors as `(x − 5)(x − 8)`, so 8 is a root and the other root is 5. The sum-and-product route gives the same value without substituting: the roots `8` and `s` satisfy `8 + s = r + 2` and `8s = 3r + 7`, so `s = r − 6` and `8(r − 6) = 3r + 7`, that is `5r = 55`. The trap is to read the equation as a decimal one: `64 − 96 + 37 = 5`, not 0, so `r = 10` fails.
 
 ### 2026 Q45: the 10's complement
 What is the 10's complement of `(47)₁₀`? (A) 52, (B) 53, (C) 54, (D) 55.
@@ -306,6 +319,7 @@ For the 2-digit number 47, the 10's complement is `10² − 47 = 53`: **option (
 
 ```
 VALUE          Σ d_i r^i.   Integer → base r: repeated ÷ (remainders last→first).  Fraction: repeated × (digits first→last).   Group bits in 3 (octal) / 4 (hex) from the radix point.
+               Unknown base: expand every numeral in base r (digits give r ≥ max digit + 1), equate, solve;  coefficients of an equation are numerals too.
 BITS           n bits = 2^n patterns;  unsigned 0 … 2^n − 1;  N values need ⌈log2 N⌉ bits.
 SIGNED n-BIT   sign-mag and 1's compl: −(2^(n−1) − 1) … +(2^(n−1) − 1), two zeros, 2^n − 1 values;   2's compl: −2^(n−1) … 2^(n−1) − 1, one zero;   excess-K: unsigned − K.
 2's COMPL      −x = (invert all bits) + 1;  MSB weight is −2^(n−1);  sign extension repeats the sign bit;  −(−2^(n−1)) = −2^(n−1).
@@ -326,7 +340,7 @@ IEEE-754       value = (−1)^s · 1.f · 2^(e − bias);  single 1/8/23, bias 1
 
 You are ready if you can, **without looking**:
 
-- [ ] convert between binary, octal, hex and decimal, including fractions, and solve an unknown-base equation
+- [ ] convert between binary, octal, hex and decimal, including fractions, and solve an unknown-base equation (2021 Q11, 2024 Q29)
 - [ ] write the 4-bit table of sign-magnitude, 1's complement, 2's complement and excess-8 from memory
 - [ ] state the range and the number of zeros of each signed system for `n` bits
 - [ ] negate a 2's complement number two ways, and sign-extend one
@@ -351,6 +365,8 @@ You are ready if you can, **without looking**:
 - [Wikipedia: Binary-coded decimal](https://en.wikipedia.org/wiki/Binary-coded_decimal). **Read in part:** about 29 % verbatim: the 8421 digit table, packed and unpacked forms, the excess-3 and 2421 (Aiken) tables, and four bits per digit with 10 of 16 patterns used. **Not found on the part I received:** the BCD addition correction (`+6`) and the term "self-complementing"; both were derived and verified here (all 10,000 two-digit sums; the complement pairs of the tables).
 - [Wikipedia: Gray code](https://en.wikipedia.org/wiki/Gray_code). **Read in part:** about 31 % verbatim: the definition (successive values differ in one bit), the naming from a reflection process, the cyclic property (15 rolls over to 0 in one bit change), the applications (Karnaugh-map axes, encoders) and the 4-bit table, which agrees with §5.2. **Not found on the part I received:** the conversion formulas and the recursive construction, which I derived and verified.
 
-**Not on those pages, so derived and verified in this repository** (`tools/verify_de01.py`): the radix conversions and grouping rules; the ranges and zero counts of the four signed representations (every 4-bit and 8-bit pattern); negation, sign extension and the extra negative number; complement subtraction in decimal and binary (including the end-around carry); the carry and overflow rules; the Gray-code properties and the non-weighted proof by search; parity detection; the number of floats in `[1, 2)` and the doubling of the spacing; and every worked example, practice answer and past-year solution (with the three official answers).
+**Not on those pages, so derived and verified in this repository** (`tools/verify_de01.py`): the radix conversions and grouping rules; the ranges and zero counts of the four signed representations (every 4-bit and 8-bit pattern); negation, sign extension and the extra negative number; complement subtraction in decimal and binary (including the end-around carry); the carry and overflow rules; the Gray-code properties and the non-weighted proof by search; parity detection; the number of floats in `[1, 2)` and the doubling of the spacing; and every worked example, practice answer and past-year solution (with the four official answers).
+
+**The past-year questions.** The papers and official keys are in `02_Previous_Year_Papers/`. **2024 Q29 was not in the first version of this note:** my first pass over the papers missed it, and a later completeness sweep of all eight papers (keywords and question openings, with OCR for the scanned 2019 to 2021 papers) found it. Its wording comes from the text layer of the 2024 paper and its key (11) from the text layer of the 2024 answer key.
 
 **Recommended practice:** the Gate-O-Pedia notes (`01_Notes/`), pp. 5.68–5.75, for extra problems. M. Morris Mano's *Digital Design* and the NPTEL digital-circuits courses are the usual companions, but I did not extract their text for this note.
