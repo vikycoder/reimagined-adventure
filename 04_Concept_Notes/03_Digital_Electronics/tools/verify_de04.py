@@ -8,7 +8,7 @@ Everything is computed from first principles with cmos_lib.py (standard library 
   * a switch-level simulator for transistor networks (logic 0, 1, high-impedance Z, contention X and degraded levels 1w, 0w);
   * a series/parallel gate generator, used to test the pull-up / pull-down duality on every read-once network of up to 4 variables;
   * numerical integration (RK4) for the pass-transistor levels, the energy drawn from the supply and the propagation delay.
-The six past-year questions (2019 Q13-Q15, 2022 Q18 and Q28, 2026 Q20) are solved here and compared with the official keys.
+The nine past-year questions (2019 Q13-Q15, Q40 and Q53, 2022 Q18, Q20 and Q28, 2026 Q20) are solved here and compared with the official keys.
 """
 import itertools
 import math
@@ -405,6 +405,92 @@ check('   the function is NOR: option A (official key: A)', {k: int(v) for k, v 
 q20_wrong = C.Net().nmos('A', 'VDD', 'mid').nmos('B', 'mid', 'Y').nmos('A', 'Y', 'GND').nmos('B', 'Y', 'GND')
 res20w = {(a_, b_): C.solve(q20_wrong, {'A': a_, 'B': b_}, 'Y') for a_ in (0, 1) for b_ in (0, 1)}
 check('   (if the top two devices were nMOS, the circuit would fight at 11 and float at 00: the arrows matter)', res20w, {(0, 0): 'Z', (0, 1): '0', (1, 0): '0', (1, 1): 'X'})
+
+# ====================================================================================== 5b. three more past-year questions (found by the sweep of all eight papers made for D13)
+print('\n== 5b. 2019 Q40, 2019 Q53 and 2022 Q20 (square-law model; the capacitors are integrated with RK4)')
+
+
+def rk4_vec(f, y0, t_end, steps):
+    """Fixed-step RK4 for a vector state y (a list of floats); returns the final state."""
+    h = t_end / steps
+    t, y = 0.0, list(y0)
+    for _ in range(steps):
+        k1 = f(t, y)
+        k2 = f(t + h / 2, [a + h * b / 2 for a, b in zip(y, k1)])
+        k3 = f(t + h / 2, [a + h * b / 2 for a, b in zip(y, k2)])
+        k4 = f(t + h, [a + h * b for a, b in zip(y, k3)])
+        y = [a + h * (b1 + 2 * b2 + 2 * b3 + b4) / 6 for a, b1, b2, b3, b4 in zip(y, k1, k2, k3, k4)]
+        t += h
+    return y
+
+
+def n_current(gate, va, vb, k, vt):
+    """Current of an nMOS between the terminals at va and vb (positive from a to b): the source is the LOWER terminal."""
+    if va >= vb:
+        return C.i_n(gate - vb, va - vb, k, vt)
+    return -C.i_n(gate - va, vb - va, k, vt)
+
+
+# ---- 2019 Q40: every nMOS has VT = 0.6 V; all gates and sources are 3 V (k/C = 1 per second, a normalised time)
+VT40, K40, V40 = 0.6, 1.0, 3.0
+
+
+def circuit1(t, y):                        # y = [X, Vout1]: M1 (gate 3, in 3) charges X; M2 (gate X, drain 3) charges Vout1
+    x, vo = y
+    return [n_current(V40, V40, x, K40, VT40) * 8.0, n_current(x, V40, vo, K40, VT40)]       # X is a small parasitic node (C_X = C/8)
+
+
+x1, vo1 = rk4_vec(circuit1, [0.0, 0.0], 1000.0, 100000)
+close('2019 Q40 circuit 1: node X between the two devices settles at 3 - 0.6 = 2.4 V (from below)', x1, 2.4, 0.015)
+close('   Vout1 settles at 2.4 - 0.6 = 1.8 V (two threshold drops)', vo1, 1.8, 0.015)
+
+
+def circuit2(t, y):                        # y = [N1, N2, Vout2]: three devices in series, all gates at 3 V
+    n1, n2, vo = y
+    i1, i2, i3 = n_current(V40, V40, n1, K40, VT40), n_current(V40, n1, n2, K40, VT40), n_current(V40, n2, vo, K40, VT40)
+    return [(i1 - i2) * 8.0, (i2 - i3) * 8.0, i3]
+
+
+n1_, n2_, vo2 = rk4_vec(circuit2, [0.0, 0.0, 0.0], 1000.0, 100000)
+close('2019 Q40 circuit 2: the three-device chain ends at 3 - 0.6 = 2.4 V (ONE drop, not three)', vo2, 2.4, 0.015)
+check('   the rule "output = min(input, V_G - V_T), stage by stage" gives the same values', (round(min(3.0, min(3.0, 3.0 - 0.6) - 0.6), 6), round(min(3.0, 3.0 - 0.6), 6)), (1.8, 2.4))
+q40 = {'A': (1.8, 1.2), 'B': (2.4, 2.4), 'C': (1.8, 2.4), 'D': (2.4, 1.2)}
+check('2019 Q40: the option equal to (Vout1, Vout2) = (1.8, 2.4) is C (official key: C)',
+      [k for k, v in q40.items() if abs(v[0] - vo1) < 0.02 and abs(v[1] - vo2) < 0.02], ['C'])
+
+# ---- 2022 Q20: nMOS (gate 5 V, drain 5 V) and pMOS (gate -5 V, 5 V on its input side), VT = +1 V and -1 V, 1 uF each (k/C = 1)
+traj = C.rk4(lambda t, v: C.i_n(5.0 - v, 5.0 - v, 1.0, 1.0), 0.0, 400.0, 80000)
+t_e, v1 = traj[-1]
+close('2022 Q20 nMOS: V1(t) = 4 - 1/(1/4 + (k/2C) t), tending to VDD - VTn = 4 V from below', v1, 4.0 - 1.0 / (0.25 + 0.5 * t_e), 1e-6)
+check('   at t = 400 (k/C = 1 per second) it is within 6 mV of 4 V and below it', 4.0 - 0.006 < v1 < 4.0, True)
+traj = C.rk4(lambda t, v: C.i_p(5.0 - (-5.0), 5.0 - v, 1.0, 1.0), 0.0, 5.0, 5000)
+v2 = traj[-1][1]
+close('2022 Q20 pMOS: with V_SG = 10 V the device stays in the triode region and V2 -> 5 V exponentially (tau = C/(9k))', v2, 5.0 - 5.0 * math.exp(-9.0 * traj[-1][0]), 1e-4)
+check('   V2 has reached 5 V (within 1 mV) after 5 s: a STRONG 1', v2 > 4.999, True)
+q22 = {'A': (5, 5), 'B': (5, 4), 'C': (4, 5), 'D': (4, -5)}
+check('2022 Q20: the option equal to (V1, V2) = (4, 5) is C (official key: C)',
+      [k for k, v in q22.items() if abs(v[0] - 4.0) < 0.01 and abs(v[1] - 5.0) < 0.01], ['C'])
+
+# ---- 2019 Q53: V_M = VDD/2 = 1.5 V, VDD = 3 V, mu_n Cox = 100, VTn = 0.7 V, mu_p Cox = 40 (uA/V^2), abs(VTp) = 0.9 V: (W/L)n / (W/L)p = ?
+VDD53, VTN53, VTP53, VM53, UN, UP = 3.0, 0.7, 0.9, 1.5, 100.0, 40.0
+r53 = (VM53 - VTN53) / (VDD53 - VTP53 - VM53)
+close('2019 Q53: sqrt(kp/kn) = (VM - VTn) / (VDD - abs(VTp) - VM) = 0.8 / 0.6', r53, 4.0 / 3.0, 1e-12)
+ratio53 = (UP / UN) / (r53 * r53)
+close('   (W/L)n / (W/L)p = (mu_p Cox / mu_n Cox) / (kp/kn) = 0.4 x 9/16', ratio53, 0.225, 1e-12)
+
+
+def vm_for(ratio):                                   # V_M of an inverter with (W/L)n/(W/L)p = ratio, (W/L)p = 1
+    return C.v_m_numeric(VDD53, UN * ratio, UP, VTN53, VTP53)
+
+
+close('   a numerical solution of In = Ip confirms V_M = 1.500 V at that ratio', vm_for(ratio53), 1.5, 1e-6)
+check('   the ratio is inside the official range 0.210 to 0.230 (key: 0.210 to 0.230)', 0.210 <= round(ratio53, 3) <= 0.230, True)
+wrong53 = {'no square root (kp/kn = 4/3)': (UP / UN) / (4.0 / 3.0), 'equal thresholds (kp/kn = 1)': UP / UN, 'inverse ratio (W/L)p/(W/L)n': 1.0 / ratio53}
+check('   the three usual slips give 0.300, 0.400 and 4.444', {k: round(v, 3) for k, v in wrong53.items()},
+      {'no square root (kp/kn = 4/3)': 0.3, 'equal thresholds (kp/kn = 1)': 0.4, 'inverse ratio (W/L)p/(W/L)n': 4.444})
+check('   ... and none of them lies inside the key range 0.210 to 0.230', [0.210 <= v <= 0.230 for v in wrong53.values()], [False, False, False])
+check('   ... because V_M would then be 1.450 V, 1.400 V and 1.023 V instead of 1.5 V',
+      tuple(round(vm_for(v), 3) for v in (0.3, 0.4, 1.0 / ratio53)), (1.450, 1.400, 1.023))
 
 # ====================================================================================== 6. tri-state outputs and a shared bus
 print('\n== 6. Tri-state outputs')

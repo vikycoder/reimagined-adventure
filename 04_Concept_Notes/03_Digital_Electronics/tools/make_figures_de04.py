@@ -578,10 +578,129 @@ def fig_q14():
     save(fig, 'de04_q14_circuit.png')
 
 
+# ====================================================================================== 11. 2019 Q40 and 2022 Q20: pass transistors charging a capacitor
+def fig_pyq_pass():
+    fig, axs = plt.subplots(1, 4, figsize=(16.0, 5.6), dpi=170, gridspec_kw={'width_ratios': [10.0, 7.2, 7.2, 7.2]})
+    ylim = (-4.4, 8.9)
+
+    def rail(ax, x0, x1, y, label):
+        line(ax, [(x0, y), (x1, y)], WIRE_C, 2.4)
+        text(ax, (x0 + x1) / 2, y + 0.42, label, size=11.5, weight='bold')
+
+    def cap_to_ground(ax, x, y_top, h=1.6):
+        """A capacitor hanging from the point (x, y_top); returns the y of the ground symbol."""
+        c_top, c_bot = capacitor(ax, x, y_top - h / 2, h=h)
+        gnd(ax, x, c_bot[1])
+        return c_bot[1]
+
+    # ---- 2019 Q40, circuit 1
+    ax = axs[0]
+    setup(ax, (-2.6, 7.4), ylim, '2019 Q40, circuit 1  ($V_{Tn}$ = 0.6 V)')
+    t1 = mos(ax, 0.0, 5.0, 'n', gate='3 V')
+    t2 = mos(ax, 4.6, 2.2, 'n', gate=None)
+    rail(ax, t1['T'][0], t2['T'][0], 7.4, '3 V')
+    line(ax, [t1['T'], (t1['T'][0], 7.4)], NMOS_C, 1.9)
+    line(ax, [t2['T'], (t2['T'][0], 7.4)], NMOS_C, 1.9)
+    x_node = t1['B']
+    dot(ax, *x_node)
+    line(ax, [x_node, (x_node[0], 2.2), t2['G']], WIRE_C, 1.7)
+    text(ax, x_node[0] + 0.3, 3.25, 'X = 2.4 V', ha='left', size=10, color=NMOS_C)
+    line(ax, [t2['B'], (t2['B'][0], 0.2)], NMOS_C, 1.9)
+    dot(ax, t2['B'][0], 0.6)
+    line(ax, [(t2['B'][0], 0.6), (6.2, 0.6)], WIRE_C, 1.7)
+    text(ax, 6.35, 0.6, '$V_{out1}$', ha='left', size=11.5, weight='bold')
+    g = cap_to_ground(ax, t2['B'][0], 0.2)
+    text(ax, 2.4, -3.2, 'X = 3 − 0.6;  it is the gate of the second device', size=9.5, color=GREY)
+    text(ax, 2.4, -3.8, '$V_{out1}$ = 2.4 − 0.6 = 1.8 V (two drops)', size=10.5, weight='bold')
+    # ---- 2019 Q40, circuit 2
+    ax = axs[1]
+    setup(ax, (-2.6, 4.6), ylim, '2019 Q40, circuit 2  ($V_{Tn}$ = 0.6 V)')
+    ys = (5.7, 3.3, 0.9)
+    ms = [mos(ax, 0.0, y, 'n', gate='3 V') for y in ys]
+    rail(ax, ms[0]['T'][0] - 0.6, ms[0]['T'][0] + 0.6, 7.4, '3 V')
+    line(ax, [ms[0]['T'], (ms[0]['T'][0], 7.4)], NMOS_C, 1.9)
+    for a_, b_ in zip(ms[:-1], ms[1:]):
+        line(ax, [a_['B'], b_['T']], NMOS_C, 1.9)
+        dot(ax, a_['B'][0], (a_['B'][1] + b_['T'][1]) / 2)
+        text(ax, a_['B'][0] + 0.3, (a_['B'][1] + b_['T'][1]) / 2, '2.4 V', ha='left', size=10, color=NMOS_C)
+    line(ax, [ms[-1]['B'], (ms[-1]['B'][0], -0.6)], NMOS_C, 1.9)
+    dot(ax, ms[-1]['B'][0], -0.15)
+    line(ax, [(ms[-1]['B'][0], -0.15), (2.4, -0.15)], WIRE_C, 1.7)
+    text(ax, 2.55, -0.15, '$V_{out2}$', ha='left', size=11.5, weight='bold')
+    cap_to_ground(ax, ms[-1]['B'][0], -0.6, h=1.4)
+    text(ax, 1.0, -3.2, 'all three gates at 3 V', size=9.5, color=GREY)
+    text(ax, 1.0, -3.8, '$V_{out2}$ = 2.4 V (one drop only)', size=10.5, weight='bold')
+    # ---- 2022 Q20, nMOS
+    ax = axs[2]
+    setup(ax, (-2.6, 4.6), ylim, '2022 Q20, nMOS  ($V_T$ = +1 V)')
+    m = mos(ax, 0.0, 4.2, 'n', gate='5 V')
+    rail(ax, m['T'][0] - 0.6, m['T'][0] + 0.6, 6.6, '5 V')
+    line(ax, [m['T'], (m['T'][0], 6.6)], NMOS_C, 1.9)
+    line(ax, [m['B'], (m['B'][0], 2.0)], NMOS_C, 1.9)
+    dot(ax, m['B'][0], 2.4)
+    line(ax, [(m['B'][0], 2.4), (2.4, 2.4)], WIRE_C, 1.7)
+    text(ax, 2.55, 2.4, '$V_1$', ha='left', size=11.5, weight='bold')
+    cap_to_ground(ax, m['B'][0], 2.0, h=1.6)
+    text(ax, 1.0, -3.2, 'stops when $V_{GS} = V_T$', size=9.5, color=GREY)
+    text(ax, 1.0, -3.8, '$V_1$ = 5 − 1 = 4 V (weak 1)', size=10.5, weight='bold')
+    # ---- 2022 Q20, pMOS
+    ax = axs[3]
+    setup(ax, (-2.6, 4.6), ylim, '2022 Q20, pMOS  ($V_T$ = −1 V)')
+    m = mos(ax, 0.0, 4.2, 'p', gate='−5 V')
+    rail(ax, m['T'][0] - 0.6, m['T'][0] + 0.6, 6.6, '5 V')
+    line(ax, [m['T'], (m['T'][0], 6.6)], PMOS_C, 1.9)
+    line(ax, [m['B'], (m['B'][0], 2.0)], PMOS_C, 1.9)
+    dot(ax, m['B'][0], 2.4)
+    line(ax, [(m['B'][0], 2.4), (2.4, 2.4)], WIRE_C, 1.7)
+    text(ax, 2.55, 2.4, '$V_2$', ha='left', size=11.5, weight='bold')
+    cap_to_ground(ax, m['B'][0], 2.0, h=1.6)
+    text(ax, 1.0, -3.2, '$V_{SG}$ = 10 V, stops at $V_{SD}$ = 0', size=9.5, color=GREY)
+    text(ax, 1.0, -3.8, '$V_2$ = 5 V (strong 1)', size=10.5, weight='bold')
+    save(fig, 'de04_pyq_pass.png')
+
+
+# ====================================================================================== 12. 2019 Q53: sizing an inverter for V_M = V_DD / 2
+def fig_q53():
+    vdd_, vtn_, vtp_, un_, up_ = 3.0, 0.7, 0.9, 100.0, 40.0
+
+    def pars(ratio):
+        return dict(vdd=vdd_, kn=un_ * ratio, kp=up_, vtn=vtn_, vtp_abs=vtp_)
+
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.9), dpi=170, gridspec_kw={'width_ratios': [1.0, 1.15]})
+    for ratio, col, ls, lab in ((0.4, GREY, '--', 'equal thresholds assumed: 0.400'), (0.3, PURPLE, '-.', 'no square root: 0.300'), (0.225, '#111111', '-', 'correct sizing: 0.225')):
+        pts = vtc_points(pars(ratio), 0.005)
+        ax.plot([t[0] for t in pts], [t[1] for t in pts], color=col, lw=2.4 if ratio == 0.225 else 1.6, ls=ls, label=lab)
+    ax.plot([0, vdd_], [0, vdd_], color=ORANGE, lw=1.3, label=r'$V_{out}=V_{in}$')
+    ax.plot([1.5], [1.5], 'o', color=ORANGE, ms=9, zorder=7)
+    ax.annotate(r'$V_M=V_{DD}/2=1.5$ V' + '\nat (W/L)$_n$/(W/L)$_p$ = 0.225', (1.5, 1.5), xytext=(1.8, 0.35), fontsize=10.5, color=ORANGE,
+                arrowprops=dict(arrowstyle='->', color=ORANGE, lw=1.3))
+    ax.set_xlim(0, vdd_)
+    ax.set_ylim(0, 3.15)
+    ax.set_xlabel(r'$V_{in}$ (V)')
+    ax.set_ylabel(r'$V_{out}$ (V)')
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=9, frameon=False)
+    ax.set_title('Transfer curves ($V_{DD}$ = 3 V, $V_{Tn}$ = 0.7 V, $|V_{Tp}|$ = 0.9 V)', fontsize=10.5, fontweight='bold')
+    xs = [0.10 + 0.005 * i for i in range(0, 181)]
+    ax2.plot(xs, [C.v_m(**pars(x)) for x in xs], color='#111111', lw=2.2)
+    ax2.axhline(1.5, color=ORANGE, lw=1.2, ls=':')
+    ax2.axvspan(0.210, 0.230, color=GREEN, alpha=0.25, lw=0, label='official key: 0.210 to 0.230')
+    for x, col, lab, tx, ty in ((0.225, GREEN, '0.225', 0.30, 1.64), (0.3, PURPLE, '0.300', 0.43, 1.57), (0.4, GREY, '0.400', 0.55, 1.50)):
+        v = C.v_m(**pars(x))
+        ax2.plot([x], [v], 'o', color=col, ms=8, zorder=7)
+        ax2.annotate(f'{lab}:  $V_M$ = {v:.3f} V', (x, v), xytext=(tx, ty), fontsize=9.5, color=col, arrowprops=dict(arrowstyle='-', color=col, lw=0.9))
+    ax2.set_xlim(0.1, 1.0)
+    ax2.set_ylim(1.2, 1.75)
+    ax2.set_xlabel('(W/L)$_n$ / (W/L)$_p$')
+    ax2.set_ylabel(r'switching threshold $V_M$ (V)')
+    ax2.legend(loc='upper right', fontsize=9)
+    ax2.set_title('A narrow key: 0.225 ± 0.015 holds $V_M$ within 0.03 V of 1.5 V', fontsize=10.5, fontweight='bold')
+    save(fig, 'de04_pyq_2019q53.png')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    which = sys.argv[1:] or ['symbols', 'vtc', 'vtc_beta', 'gates', 'pass', 'tristate', 'energy', 'pyq_circuits', 'q18', 'q14']
+    which = sys.argv[1:] or ['symbols', 'vtc', 'vtc_beta', 'gates', 'pass', 'tristate', 'energy', 'pyq_circuits', 'q18', 'q14', 'pyq_pass', 'q53']
     funcs = {'symbols': fig_symbols, 'vtc': fig_vtc, 'vtc_beta': fig_vtc_beta, 'gates': fig_gates, 'pass': fig_pass, 'tristate': fig_tristate,
-             'energy': fig_energy, 'pyq_circuits': fig_pyq_circuits, 'q18': fig_q18, 'q14': fig_q14}
+             'energy': fig_energy, 'pyq_circuits': fig_pyq_circuits, 'q18': fig_q18, 'q14': fig_q14, 'pyq_pass': fig_pyq_pass, 'q53': fig_q53}
     for w in which:
         funcs[w]()
