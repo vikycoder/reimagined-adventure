@@ -20,6 +20,10 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
     02_Signals_and_Systems/  Days 7–9 so far: a note and a 20-question set per day
         figures/
         tools/               verify_day07.py … verify_day09.py, signals_lib.py (system-property tester)
+    03_Digital_Electronics/  Days 1–13: a note and a 20-question set per day, plus a Day 13 revision note and mock test
+        figures/
+        tools/               verify_de01.py … verify_de13.py re-check every number; make_figures_de*.py redraw the figures;
+                             shared libraries (digital_lib.py, cmos_lib.py, …); build_de_pyq_map.py, de13_*.py (the map of past questions)
 ```
 
 ## Contents
@@ -37,8 +41,9 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
 | `02_Previous_Year_Papers/2025` | Question paper + answer key | IIT Roorkee |
 | `02_Previous_Year_Papers/2026` | Question paper + answer key | IIT Guwahati |
 | `03_Study_Plans` | `20_Day_Plan_Networks_Signals_Control.md` | 20-day plan with notes page numbers, daily checklists and links to the concept notes below |
+| `03_Study_Plans` | `Digital_Electronics_13_Day_Plan.md` | 13-day plan for the whole of Section 5 (Digital Circuits) with notes page numbers and links to the Digital concept notes below |
 
-## Concept notes (Days 1–9)
+## Concept notes: Networks and Signals (Days 1–9)
 
 Each day has a **note** (concepts, worked examples, solved past-year questions with the official answers, practice problems, a list of the mistakes that cost marks, a one-page formula sheet, a self-test and a sources section) and a set of **20 GATE-style conceptual questions** (MCQ, MSQ and NAT, each testing one idea, with an answer key and full solutions). Start each day with the note, then take the question set.
 
@@ -56,19 +61,47 @@ Each day has a **note** (concepts, worked examples, solved past-year questions w
 
 Days 10–20 (Fourier transform and sampling, Laplace, z-transform, DFT, Control Systems, the combined test) have **no concept notes yet**; the plan points to the Gate-O-Pedia pages for them.
 
-### How the concept notes are checked
+## Concept notes: Digital Electronics (Days 1–13)
+
+The 13-day plan is [`03_Study_Plans/Digital_Electronics_13_Day_Plan.md`](03_Study_Plans/Digital_Electronics_13_Day_Plan.md). Every day has the same two files as above (a note and a set of 20 conceptual questions), and **all 54 digital questions of 2019–2026 (80 marks) are solved in the notes with the official answers**. Day 13 adds a revision note (the map of all 54 questions, a cold re-solve list, a master formula sheet, a method chooser, exam-hall rules) and a **timed mock test** (25 questions, 35 marks, 60 minutes).
+
+| Day | Note | 20 questions | What it covers |
+|---|---|---|---|
+| 1 | [`DE01_Number_Systems_and_Codes.md`](04_Concept_Notes/03_Digital_Electronics/DE01_Number_Systems_and_Codes.md) | [`DE01_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE01_Conceptual_Questions.md) | Positional systems and base conversion, unsigned ranges, sign-magnitude, 1's and 2's complement, excess-K, carry against overflow, BCD, excess-3, Gray code, parity, fixed-point and IEEE-754 |
+| 2 | [`DE02_Boolean_Algebra_and_Logic_Gates.md`](04_Concept_Notes/03_Digital_Electronics/DE02_Boolean_Algebra_and_Logic_Gates.md) | [`DE02_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE02_Conceptual_Questions.md) | Gates and the 16 two-input functions, Boolean laws, De Morgan, absorption, consensus, canonical SOP and POS, universal gates and functional completeness, XOR and parity |
+| 3 | [`DE03_Karnaugh_Maps_and_Minimization.md`](04_Concept_Notes/03_Digital_Electronics/DE03_Karnaugh_Maps_and_Minimization.md) | [`DE03_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE03_Conceptual_Questions.md) | K-maps up to five variables, prime and essential prime implicants, minimal SOP and POS, don't-cares, Quine–McCluskey and Petrick, static hazards |
+| 4 | [`DE04_Static_CMOS_Logic.md`](04_Concept_Notes/03_Digital_Electronics/DE04_Static_CMOS_Logic.md) | [`DE04_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE04_Conceptual_Questions.md) | The MOSFET as a switch, the CMOS inverter and noise margins, pull-up and pull-down networks (NAND, NOR, AOI, OAI), pass transistors and transmission gates, tri-state outputs, delay and power |
+| 5 | [`DE05_Arithmetic_Circuits_and_Code_Converters.md`](04_Concept_Notes/03_Digital_Electronics/DE05_Arithmetic_Circuits_and_Code_Converters.md) | [`DE05_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE05_Conceptual_Questions.md) | Half and full adders and subtractors, ripple and carry-lookahead adders, the adder-subtractor and the flags, BCD adders, comparators, multipliers, code converters, parity circuits |
+| 6 | [`DE06_Multiplexers_Decoders_and_Encoders.md`](04_Concept_Notes/03_Digital_Electronics/DE06_Multiplexers_Decoders_and_Encoders.md) | [`DE06_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE06_Conceptual_Questions.md) | Multiplexers, decoders, encoders and priority encoders, functions built from multiplexers and decoders, ROM, PLA and PAL |
+| 7 | [`DE07_Latches_and_Flip_Flops.md`](04_Concept_Notes/03_Digital_Electronics/DE07_Latches_and_Flip_Flops.md) | [`DE07_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE07_Conceptual_Questions.md) | SR, D, JK and T latches and flip-flops, characteristic and excitation tables, conversions, race-around, master–slave, edge-triggered D, asynchronous preset and clear |
+| 8 | [`DE08_Timing_Analysis.md`](04_Concept_Notes/03_Digital_Electronics/DE08_Timing_Analysis.md) | [`DE08_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE08_Conceptual_Questions.md) | Propagation and contamination delay, critical and false paths, setup, hold and skew, maximum clock frequency, pipelining, metastability |
+| 9 | [`DE09_Counters_and_Shift_Registers.md`](04_Concept_Notes/03_Digital_Electronics/DE09_Counters_and_Shift_Registers.md) | [`DE09_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE09_Conceptual_Questions.md) | Ripple and synchronous counters, MOD-N, up/down, ring and Johnson counters, shift registers, LFSRs |
+| 10 | [`DE10_Finite_State_Machines.md`](04_Concept_Notes/03_Digital_Electronics/DE10_Finite_State_Machines.md) | [`DE10_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE10_Conceptual_Questions.md) | Moore and Mealy machines, state diagrams and tables, analysis, sequence detectors, synthesis, state reduction and assignment, unused states |
+| 11 | [`DE11_Data_Converters.md`](04_Concept_Notes/03_Digital_Electronics/DE11_Data_Converters.md) | [`DE11_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE11_Conceptual_Questions.md) | Resolution and the two step conventions, quantisation noise, SNR and ENOB, weighted-resistor and R-2R DACs, sample-and-hold, counter, successive-approximation, flash and dual-slope ADCs |
+| 12 | [`DE12_Memories_and_Computer_Organization.md`](04_Concept_Notes/03_Digital_Electronics/DE12_Memories_and_Computer_Organization.md) | [`DE12_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE12_Conceptual_Questions.md) | Memory sizes and address decoding, chip expansion and memory maps, ROM, SRAM and DRAM, instruction formats and addressing modes, the stack, ALU flags, data path, control unit, pipelining and CPI |
+| 13 | [`DE13_Digital_Revision.md`](04_Concept_Notes/03_Digital_Electronics/DE13_Digital_Revision.md) | [`DE13_Conceptual_Questions.md`](04_Concept_Notes/03_Digital_Electronics/DE13_Conceptual_Questions.md) | Map of all 54 digital questions of 2019–2026, a cold re-solve list, master formula sheet, method chooser, exam-hall rules, 20 mixed questions, and a timed 25-question mock test: [`DE13_Mock_Test.md`](04_Concept_Notes/03_Digital_Electronics/DE13_Mock_Test.md) |
+
+## How the concept notes are checked
 
 - **Numbers.** Every number in a note is re-derived by a script, `tools/verify_dayNN.py` in the subject folder: circuits by a solver (`mna.py`), signals and systems by numerical integration, FFT-based coefficients and a numerical system-property tester (`signals_lib.py`). The past-year answers in the notes are checked against the official keys.
+  For Digital Electronics the scripts are `tools/verify_de01.py … verify_de13.py` in `03_Digital_Electronics`: truth-table enumeration and exhaustive searches over circuits, a Quine–McCluskey minimiser, state-by-state simulation of flip-flops, counters and state machines, a MOSFET current model, quantiser and converter models, and sweeps of whole address maps. `tools/build_de_pyq_map.py` compares the 54 digital past-year questions with the official answer keys and with the twelve day notes, and `verify_de13.py` also rebuilds the tables and the master formula sheet of the Day 13 note from the day notes and checks them word for word.
 - **Structure.** `04_Concept_Notes/tools/check_question_file.py` checks each question file (20 questions, 20 solutions, 20 key rows, answer shapes, images). `check_tables.py` checks that markdown tables render on GitHub (an unescaped `|` inside a table cell splits the cell).
 - **Sources.** Each note ends with a sources section that separates what was read from web pages (and says when a page was only partly read) from what was derived and verified in this repository.
-- **Coverage limit.** The 2019 and 2021 papers and keys are scanned images, and 2020 is mostly images, so the maps of past questions for those years were made by reading the pages by eye. A missed question is possible.
+- **Coverage limit.** The 2019 and 2021 papers and keys are scanned images, and 2020 is mostly images, so the maps of past questions for those years were made by reading the pages by eye. A missed question is possible. For Digital Electronics, the keys of the 13 questions of 2019 and 2021 were **read from the scanned key images by eye** (the other 41 are compared with the text layer of the official keys by script), and a late completeness sweep found four digital questions that the first pass had missed (they are now in Days 1 and 4), so a question that is only a figure could still be missing.
 
-To re-run the checks (needs `numpy`, `scipy`, `matplotlib`; the circuit figures also need `schemdraw`):
+To re-run the checks (needs `numpy`, `scipy`, `matplotlib`; the circuit figures also need `schemdraw`, and the Digital scripts that read the official keys need `pdftotext` from poppler-utils):
 
 ```bash
 cd 04_Concept_Notes/02_Signals_and_Systems/tools && python3 verify_day09.py
 cd ../.. && python3 tools/check_question_file.py 02_Signals_and_Systems/Day09_Conceptual_Questions.md
 python3 tools/check_tables.py 01_Network_Theory/*.md 02_Signals_and_Systems/*.md
+```
+
+```bash
+cd 04_Concept_Notes/03_Digital_Electronics/tools && python3 verify_de13.py
+cd ../.. && python3 tools/check_question_file.py 03_Digital_Electronics/DE13_Conceptual_Questions.md
+python3 tools/check_question_file.py 03_Digital_Electronics/DE13_Mock_Test.md
+python3 tools/check_tables.py 03_Digital_Electronics/*.md
 ```
 
 ## How to use the answer keys

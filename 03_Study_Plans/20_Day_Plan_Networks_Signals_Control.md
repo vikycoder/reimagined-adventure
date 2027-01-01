@@ -4,6 +4,8 @@ These three subjects are worth about 30–40 of the 85 technical marks in GATE E
 The order matters: Networks introduces Laplace-domain circuits, Signals teaches transforms properly,
 and Control is built on both.
 
+Digital Electronics has its own plan, with a concept note for every day: [`Digital_Electronics_13_Day_Plan.md`](Digital_Electronics_13_Day_Plan.md).
+
 **Notes** = `01_Notes/GateOPedia_EC_ShortNotes_PW_2022.pdf` (page numbers as printed in the notes).
 **Concept notes** (Days 1–9) = the notes in `04_Concept_Notes/`, linked in the Notes column below: each has worked examples, the solved past-year questions of that topic, a formula sheet and a 20-question conceptual set. Days 10–20 have no concept notes yet, so use the Gate-O-Pedia pages for them.
 **PYQs** = previous-year questions from `02_Previous_Year_Papers/` (2019–2026) plus an older topic-wise PYQ book if you have one.
