@@ -21,9 +21,11 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
         figures/
         tools/               verify_day07.py … verify_day09.py, signals_lib.py (system-property tester)
     03_Digital_Electronics/  Days 1–13: a note and a 20-question set per day, plus a Day 13 revision note and mock test
+        pdf/                 the two ready-to-read PDFs (all notes; all question sets with the answers open)
         figures/
         tools/               verify_de01.py … verify_de13.py re-check every number; make_figures_de*.py redraw the figures;
-                             shared libraries (digital_lib.py, cmos_lib.py, …); build_de_pyq_map.py, de13_*.py (the map of past questions)
+                             shared libraries (digital_lib.py, cmos_lib.py, …); build_de_pyq_map.py, de13_*.py (the map of past questions);
+                             build_de_pdfs.py + print_pdf.js (rebuild the two PDFs)
 ```
 
 ## Contents
@@ -64,6 +66,8 @@ Days 10–20 (Fourier transform and sampling, Laplace, z-transform, DFT, Control
 ## Concept notes: Digital Electronics (Days 1–13)
 
 The 13-day plan is [`03_Study_Plans/Digital_Electronics_13_Day_Plan.md`](03_Study_Plans/Digital_Electronics_13_Day_Plan.md). Every day has the same two files as above (a note and a set of 20 conceptual questions), and **all 54 digital questions of 2019–2026 (80 marks) are solved in the notes with the official answers**. Day 13 adds a revision note (the map of all 54 questions, a cold re-solve list, a master formula sheet, a method chooser, exam-hall rules) and a **timed mock test** (25 questions, 35 marks, 60 minutes).
+
+**Two PDFs** of the whole Digital course are in [`04_Concept_Notes/03_Digital_Electronics/pdf/`](04_Concept_Notes/03_Digital_Electronics/pdf/): [`DE_Concept_Notes_Day01-13.pdf`](04_Concept_Notes/03_Digital_Electronics/pdf/DE_Concept_Notes_Day01-13.pdf) (the 13 notes with all their figures, a contents page and bookmarks) and [`DE_Conceptual_Questions_Day01-13.pdf`](04_Concept_Notes/03_Digital_Electronics/pdf/DE_Conceptual_Questions_Day01-13.pdf) (the 13 sets of 20 questions and the mock test; **the answer keys and all solutions are printed open**, so cover them while you work). They are built from the markdown files by `python3 04_Concept_Notes/03_Digital_Electronics/tools/build_de_pdfs.py` (needs `pandoc`, Node with Playwright, `pdftotext`, Pillow, NumPy and pypdf); rebuild them after you edit a note.
 
 | Day | Note | 20 questions | What it covers |
 |---|---|---|---|
