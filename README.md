@@ -17,9 +17,9 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
     01_Network_Theory/       Days 1–6: a note and a 20-question set per day, plus a Day 6 mock test
         figures/             Circuit diagrams and plots used in the notes
         tools/               verify_dayNN.py re-check every number; make_figures_*.py redraw the figures
-    02_Signals_and_Systems/  Days 7–12 so far: a note and a 20-question set per day
+    02_Signals_and_Systems/  Days 7–13 so far: a note and a 20-question set per day, plus a Day 13 timed set of real Signals questions
         figures/
-        tools/               verify_day07.py … verify_day12.py, signals_lib.py (system-property tester)
+        tools/               verify_day07.py … verify_day13.py, signals_lib.py (system-property tester), make_timed_set_day13.py
     03_Digital_Electronics/  Days 1–13: a note and a 20-question set per day, plus a Day 13 revision note and mock test
         pdf/                 the two ready-to-read PDFs (all notes; all question sets with the answers open)
         figures/
@@ -45,7 +45,7 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
 | `03_Study_Plans` | `20_Day_Plan_Networks_Signals_Control.md` | 20-day plan with notes page numbers, daily checklists and links to the concept notes below |
 | `03_Study_Plans` | `Digital_Electronics_13_Day_Plan.md` | 13-day plan for the whole of Section 5 (Digital Circuits) with notes page numbers and links to the Digital concept notes below |
 
-## Concept notes: Networks and Signals (Days 1–12)
+## Concept notes: Networks and Signals (Days 1–13)
 
 Each day has a **note** (concepts, worked examples, solved past-year questions with the official answers, practice problems, a list of the mistakes that cost marks, a one-page formula sheet, a self-test and a sources section) and a set of **20 GATE-style conceptual questions** (MCQ, MSQ and NAT, each testing one idea, with an answer key and full solutions). Start each day with the note, then take the question set.
 
@@ -60,12 +60,12 @@ Each day has a **note** (concepts, worked examples, solved past-year questions w
 | 7 | [`Day07_Signals_and_System_Properties.md`](04_Concept_Notes/02_Signals_and_Systems/Day07_Signals_and_System_Properties.md) | [`Day07_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day07_Conceptual_Questions.md) | Periodicity, even/odd, energy and power, step/impulse, time-axis operations, system properties (memory, causality, linearity, time invariance, stability) |
 | 8 | [`Day08_Convolution_and_LTI_Systems.md`](04_Concept_Notes/02_Signals_and_Systems/Day08_Convolution_and_LTI_Systems.md) | [`Day08_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day08_Conceptual_Questions.md) | Convolution (DT and CT), its properties, step response, causality and BIBO stability from h, cascade and parallel, which interconnections are LTI, frequency response |
 | 9 | [`Day09_Fourier_Series.md`](04_Concept_Notes/02_Signals_and_Systems/Day09_Fourier_Series.md) | [`Day09_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day09_Conceptual_Questions.md) | Continuous-time Fourier series: orthogonality, forms, standard waveforms, symmetry, properties, Parseval, Gibbs, periodic input to an LTI system, spectrum types |
-
 | 10 | [`Day10_Fourier_Transform_and_Sampling.md`](04_Concept_Notes/02_Signals_and_Systems/Day10_Fourier_Transform_and_Sampling.md) | [`Day10_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day10_Conceptual_Questions.md) | The Fourier transform and its standard pairs, properties, symmetry, energy and Parseval, distortion-free transmission and group delay, modulation, bandwidth of sums and products, impulse-train sampling, aliasing, ideal and zero-order-hold reconstruction, band-pass sampling |
 | 11 | [`Day11_Laplace_Transform.md`](04_Concept_Notes/02_Signals_and_Systems/Day11_Laplace_Transform.md) | [`Day11_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day11_Conceptual_Questions.md) | The Laplace transform (bilateral and unilateral), the region of convergence, pairs and properties, inverse transforms, initial- and final-value theorems, `H(s)` and initial conditions, poles, zeros, causality and stability, minimum-phase and all-pass systems, frequency response, phase delay and group delay |
 | 12 | [`Day12_Z_Transform_and_DTFT.md`](04_Concept_Notes/02_Signals_and_Systems/Day12_Z_Transform_and_DTFT.md) | [`Day12_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day12_Conceptual_Questions.md) | The z-transform and its region of convergence (a ring), pairs and properties, inverse transforms, initial- and final-value theorems, `H(z)`, causality and stability (the unit circle, the second-order triangle), the unilateral transform and initial conditions, the DTFT (existence, pairs, properties, Parseval), frequency response from the pole-zero plot, all-pass, minimum-phase and linear-phase systems, periodicity of discrete-time sinusoids |
+| 13 | [`Day13_DFT_FFT_and_Filter_Design.md`](04_Concept_Notes/02_Signals_and_Systems/Day13_DFT_FFT_and_Filter_Design.md) | [`Day13_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day13_Conceptual_Questions.md) | The N-point DFT (matrix, bins, properties, the DFT of the DFT), circular against linear convolution and block convolution, resolution, zero-padding, leakage and windows, the FFT (radix-2 decimation in time and in frequency, operation counts, bit reversal, the six-point graph), FIR filters (the four linear-phase types), the window method, IIR design (Butterworth, impulse invariance, the bilinear transform and pre-warping). **Not in the handbook: the FIR and IIR design sections are built and numerically checked here.** Also a timed set of 24 real Signals questions from Days 7–13 (41 marks, 75 minutes): [`Day13_Timed_Signals_PYQ_Set.md`](04_Concept_Notes/02_Signals_and_Systems/Day13_Timed_Signals_PYQ_Set.md) |
 
-Days 12–20 (z-transform and DTFT, DFT and filters, Control Systems, the combined test) have **no concept notes yet**; the plan points to the Gate-O-Pedia pages for them.
+Days 14–20 (Control Systems and the combined test) have **no concept notes yet**; the plan points to the Gate-O-Pedia pages for them.
 
 ## Concept notes: Digital Electronics (Days 1–13)
 
@@ -100,8 +100,8 @@ The 13-day plan is [`03_Study_Plans/Digital_Electronics_13_Day_Plan.md`](03_Stud
 To re-run the checks (needs `numpy`, `scipy`, `matplotlib`; the circuit figures also need `schemdraw`, and the Digital scripts that read the official keys need `pdftotext` from poppler-utils):
 
 ```bash
-cd 04_Concept_Notes/02_Signals_and_Systems/tools && python3 verify_day12.py
-cd ../.. && python3 tools/check_question_file.py 02_Signals_and_Systems/Day12_Conceptual_Questions.md
+cd 04_Concept_Notes/02_Signals_and_Systems/tools && python3 verify_day13.py
+cd ../.. && python3 tools/check_question_file.py 02_Signals_and_Systems/Day13_Conceptual_Questions.md
 python3 tools/check_tables.py 01_Network_Theory/*.md 02_Signals_and_Systems/*.md
 ```
 
