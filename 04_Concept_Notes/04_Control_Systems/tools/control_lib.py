@@ -558,3 +558,194 @@ def jw_crossings(num, den, tol=1e-9):
             if n2 > tol:
                 out.append((w, float(-(Dr(w) * Nr(w) + Di(w) * Ni(w)) / n2)))
     return sorted(out)
+
+
+# ============================================================================================ Day 18: frequency response
+import math as _math  # noqa: E402
+
+
+def freqresp(num, den, w, delay=0.0):
+    """G(jw) = num(jw)/den(jw) e^(-jw delay) at the frequencies w (rad/s)."""
+    s = 1j * np.asarray(w, float)
+    return np.polyval(np.atleast_1d(num), s) / np.polyval(np.atleast_1d(den), s) * np.exp(-s * delay)
+
+
+def mag_db(G):
+    """20 log10 |G|."""
+    return 20.0 * np.log10(np.abs(G))
+
+
+def _angle_factor(r, w):
+    """Continuous angle in degrees of (jw - r) for w > 0. A root r in the left half plane gives an angle in (-90, 90), a root in the
+    right half plane an angle in (90, 270), a root on the imaginary axis +-90 (the 180 degree jump at w = Im r is real)."""
+    w = np.asarray(w, float)
+    a, b = float(np.real(r)), w - float(np.imag(r))
+    if abs(a) < 1e-12:
+        return 90.0 * np.sign(b)
+    if a < 0:
+        return np.degrees(np.arctan(b / (-a)))
+    return 180.0 - np.degrees(np.arctan(b / a))
+
+
+def phase_deg(zeros, poles, w, gain=1.0):
+    """Continuous phase in degrees of gain * prod(jw - z) / prod(jw - p) for w > 0: the sum of the angles of the factors
+    (no wrapping; a negative gain adds 180 degrees)."""
+    ph = (180.0 if gain < 0 else 0.0) + sum(_angle_factor(z, w) for z in zeros) - sum(_angle_factor(p, w) for p in poles)
+    return ph
+
+
+def slope_db_dec(num, den, w1, w2):
+    """Slope in dB per decade of the exact magnitude curve between the frequencies w1 and w2."""
+    g = freqresp(num, den, [w1, w2])
+    return float((mag_db(g[1]) - mag_db(g[0])) / _math.log10(w2 / w1))
+
+
+def _polish(poly, x, iters=3):
+    """A few Newton steps on a real polynomial (np.poly1d) from the real start x."""
+    d = poly.deriv()
+    for _ in range(iters):
+        dx = d(x)
+        if dx == 0:
+            break
+        x = x - poly(x) / dx
+    return float(x)
+
+
+def _real_positive_roots(poly, tol=1e-6):
+    out = []
+    if poly.order < 1:
+        return out
+    for x in np.roots(poly.coeffs):
+        if abs(x.imag) <= tol * max(1.0, abs(x)) and x.real > 1e-9:
+            out.append(_polish(poly, float(x.real)))
+    return sorted(out)
+
+
+def crossovers(num, den):
+    """Exact crossover frequencies of G = num/den (real coefficients, w > 0).
+    Returns (gain_crossovers, phase_crossovers): the w with |G(jw)| = 1, and the pairs (w, |G(jw)|) where G(jw) is real and negative."""
+    Nr, Ni = _jw_parts(num)
+    Dr, Di = _jw_parts(den)
+    gc = _real_positive_roots(Nr * Nr + Ni * Ni - Dr * Dr - Di * Di)
+    f = Ni * Dr - Nr * Di                                   # Im[N conj(D)]
+    re = Nr * Dr + Ni * Di                                  # Re[N conj(D)]
+    pc = []
+    for w in _real_positive_roots(f):
+        if re(w) < 0:
+            pc.append((w, float(abs(np.polyval(num, 1j * w) / np.polyval(den, 1j * w)))))
+    return gc, pc
+
+
+def margins(num, den):
+    """dict(wgc, pm, wpc, gm, gm_db): every gain crossover with its phase margin in degrees (180 + angle G, wrapped to (-180, 180]),
+    every phase crossover with its gain margin 1/|G(j wpc)| (as a ratio and in dB)."""
+    gc, pc = crossovers(num, den)
+    pm = [float(wrap180(180.0 + np.degrees(np.angle(freqresp(num, den, w))))) for w in gc]
+    gm = [1.0 / m for _, m in pc]
+    return dict(wgc=gc, pm=pm, wpc=[w for w, _ in pc], gm=gm, gm_db=[20.0 * _math.log10(g) for g in gm])
+
+
+# ---- second-order frequency-domain formulas (handbook p. 4.47 - 4.48, and the phase margin of the standard loop)
+def peak2(zeta):
+    """(wr/wn, Mr) of wn^2/(s^2 + 2 zeta wn s + wn^2), Mr = max|T|/|T(0)|; no peak for zeta >= 1/sqrt 2."""
+    if zeta >= 2 ** -0.5:
+        return 0.0, 1.0
+    return _math.sqrt(1 - 2 * zeta ** 2), 1.0 / (2 * zeta * _math.sqrt(1 - zeta ** 2))
+
+
+def bw2(zeta):
+    """3 dB bandwidth over wn of the standard second-order system."""
+    a = 1 - 2 * zeta ** 2
+    return _math.sqrt(a + _math.sqrt(a * a + 1))
+
+
+def pm2(zeta):
+    """(wgc/wn, PM in degrees) of the loop wn^2/(s(s + 2 zeta wn)), whose closed-loop damping ratio is zeta."""
+    x = _math.sqrt(_math.sqrt(1 + 4 * zeta ** 4) - 2 * zeta ** 2)
+    return x, _math.degrees(_math.atan(2 * zeta / x))
+
+
+# ---- the Nyquist criterion by brute force: the image of the indented Nyquist contour and its winding number
+def rhp_count(coeffs, tol=1e-9):
+    """Number of roots with Re > tol (open right half plane) of the polynomial."""
+    return int(sum(1 for r in np.roots(coeffs) if r.real > tol))
+
+
+def _axis_ordinates(den, tol=1e-9):
+    """Sorted w >= 0 of the poles of den on the imaginary axis (each once; the conjugate is implied)."""
+    om = sorted({round(abs(float(r.imag)), 9) for r in np.roots(den) if abs(r.real) < tol})
+    return om
+
+
+def nyquist_contour(den, eps=1e-4, npts=2500, rmax=None):
+    """Points s of the clockwise Nyquist contour (the whole right half plane) indented to the right around every pole on the imaginary
+    axis with half circles of radius eps. Starts at s = j*eps (or j*1e-6), runs up the axis, round the big arc, up the negative axis, and
+    closes at the start. The lower half is the conjugate of the upper half."""
+    den = np.atleast_1d(np.asarray(den, float))
+    roots = np.roots(den)
+    R = rmax or 1e6 * max(1.0, float(np.max(np.abs(roots))) if len(roots) else 1.0)
+    om = _axis_ordinates(den)
+    start = eps if (om and om[0] == 0.0) else 1e-6
+    ks = [w for w in om if w > 0.0]
+    upper = []
+    a = start
+
+    def seg_pts(a, b):
+        """Log-spaced points of [a, b], denser towards both ends (the ends are next to a pole or start the contour)."""
+        grid = np.geomspace(a, b, npts) if a > 0 else np.linspace(a, b, npts)
+        left = [a + eps * (10.0 ** (j / 2.0) - 1.0) for j in range(0, 13)]
+        right = [b - eps * (10.0 ** (j / 2.0) - 1.0) for j in range(0, 13)]
+        pts = np.concatenate([grid, [x for x in left + right if a <= x <= b]])
+        return np.unique(pts)
+
+    for w0 in ks:
+        upper += list(1j * seg_pts(a, w0 - eps))
+        th = np.linspace(-np.pi / 2, np.pi / 2, 400)
+        upper += list(1j * w0 + eps * np.exp(1j * th))
+        a = w0 + eps
+    grid = np.geomspace(a, R, npts * 2)
+    left = [a + eps * (10.0 ** (j / 2.0) - 1.0) for j in range(0, 13)]
+    upper += list(1j * np.unique(np.concatenate([grid, [x for x in left if x < R]])))
+    arc = list(R * np.exp(1j * np.linspace(np.pi / 2, -np.pi / 2, 400)))
+    lower = [np.conj(x) for x in reversed(upper)]
+    closing = list(eps * np.exp(1j * np.linspace(-np.pi / 2, np.pi / 2, 400))) if (om and om[0] == 0.0) else []
+    return np.array(upper + arc + lower + closing)
+
+
+def nyquist_image(num, den, s=None, delay=0.0, maxstep=0.35, c=-1.0, **kw):
+    """Image of the Nyquist contour under G = num/den e^(-s delay), refined by bisection wherever the angle of G - c moves by more than
+    maxstep radians between neighbours. Returns the array of G values (a closed curve)."""
+    num, den = np.atleast_1d(np.asarray(num, float)), np.atleast_1d(np.asarray(den, float))
+    s = nyquist_contour(den, **kw) if s is None else np.asarray(s, complex)
+
+    def g(x):
+        return np.polyval(num, x) / np.polyval(den, x) * np.exp(-x * delay)
+
+    for _ in range(14):
+        z = g(s) - c
+        step = np.abs(np.angle(z[1:] / z[:-1]))
+        bad = np.where(step > maxstep)[0]
+        if len(bad) == 0:
+            break
+        mids = 0.5 * (s[bad] + s[bad + 1])
+        s = np.insert(s, bad + 1, mids)
+    return g(s)
+
+
+def winding_ccw(path, c):
+    """Net number of counter-clockwise turns of the closed curve `path` around the point c (float; integer for a well-sampled curve)."""
+    z = np.asarray(path, complex) - c
+    d = np.angle(z[1:] / z[:-1])
+    return float((d.sum() + np.angle(z[0] / z[-1])) / (2 * np.pi))
+
+
+def nyquist_count(num, den, K=1.0, delay=0.0, **kw):
+    """(P, N_cw, Z, off): P = open-loop poles in the open RHP, N_cw = clockwise encirclements of -1/K by G(jw) along the Nyquist contour,
+    Z = P + N_cw = closed-loop poles in the RHP by the Nyquist criterion, off = distance of the winding number from an integer."""
+    den = np.atleast_1d(np.asarray(den, float))
+    c = -1.0 / K
+    img = nyquist_image(num, den, delay=delay, c=c, **kw)
+    wn = winding_ccw(img, c)
+    ncw = -int(round(wn))
+    P = rhp_count(den)
+    return P, ncw, P + ncw, abs(wn - round(wn))
