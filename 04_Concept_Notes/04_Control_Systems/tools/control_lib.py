@@ -749,3 +749,222 @@ def nyquist_count(num, den, K=1.0, delay=0.0, **kw):
     ncw = -int(round(wn))
     P = rhp_count(den)
     return P, ncw, P + ncw, abs(wn - round(wn))
+
+
+# ============================================================================================ Day 19: state space, compensators, PID
+from scipy.linalg import expm as _expm            # noqa: E402
+from scipy.linalg import solve_continuous_lyapunov as _lyap   # noqa: E402
+
+
+def _trim(p, tol=1e-12):
+    """Drop leading (highest-power) zeros of a coefficient array, keeping at least one entry."""
+    p = np.atleast_1d(np.asarray(p, float))
+    big = max(1.0, float(np.max(np.abs(p))))
+    k = 0
+    while k < len(p) - 1 and abs(p[k]) <= tol * big:
+        k += 1
+    return p[k:]
+
+
+def faddeev(A):
+    """Faddeev-LeVerrier: (c, Ms) with c = coefficients of det(sI - A), highest power first, and Ms = [M_1 ... M_n] such that
+    adj(sI - A) = M_1 s^(n-1) + M_2 s^(n-2) + ... + M_n  (no determinants and no symbolic algebra needed)."""
+    A = np.atleast_2d(np.asarray(A, float))
+    n = A.shape[0]
+    c, M, Ms = [1.0], np.zeros((n, n)), []
+    for k in range(1, n + 1):
+        M = A @ M + c[-1] * np.eye(n)
+        Ms.append(M.copy())
+        c.append(-float(np.trace(A @ M)) / k)
+    return np.array(c), Ms
+
+
+def ss_tf(A, B, C, D=0.0):
+    """(num, den) of the SISO transfer function C (sI - A)^-1 B + D, highest power first (num has the length of den, leading zeros kept)."""
+    A = np.atleast_2d(np.asarray(A, float))
+    n = A.shape[0]
+    B = np.asarray(B, float).reshape(n, 1)
+    C = np.asarray(C, float).reshape(1, n)
+    den, Ms = faddeev(A)
+    num = np.zeros(n + 1)
+    for k, M in enumerate(Ms, start=1):
+        num[k] = float((C @ M @ B)[0, 0])
+    return num + float(np.asarray(D).reshape(-1)[0]) * den, den
+
+
+def tf_equal(n1, d1, n2, d2, tol=1e-8):
+    """True if n1/d1 and n2/d2 are the same rational function (cross-multiplication)."""
+    n1, d1, n2, d2 = (_trim(x) for x in (n1, d1, n2, d2))
+    a, b = np.polymul(n1, d2), np.polymul(n2, d1)
+    m = max(len(a), len(b))
+    a, b = np.pad(a, (m - len(a), 0)), np.pad(b, (m - len(b), 0))
+    return bool(np.max(np.abs(a - b)) <= tol * max(1.0, float(np.max(np.abs(a))), float(np.max(np.abs(b)))))
+
+
+def ccf(num, den):
+    """Controllable canonical form (A, B, C, D) of a proper num/den: companion matrix, B = [0 ... 0 1]^T, C = [b0 ... b(n-1)]."""
+    den = _trim(den)
+    n = len(den) - 1
+    num = np.atleast_1d(np.asarray(num, float)) / den[0]
+    den = den / den[0]
+    num = np.pad(num, (n + 1 - len(num), 0))
+    D = float(num[0])
+    b = num[1:] - D * den[1:]
+    A = np.zeros((n, n))
+    A[:-1, 1:] = np.eye(n - 1)
+    A[-1, :] = -den[:0:-1]
+    B = np.zeros((n, 1))
+    B[-1, 0] = 1.0
+    return A, B, b[::-1].reshape(1, n).copy(), D
+
+
+def ocf(num, den):
+    """Observable canonical form: the dual of the controllable form (A -> A^T, B -> C^T, C -> B^T)."""
+    A, B, C, D = ccf(num, den)
+    return A.T.copy(), C.T.copy(), B.T.copy(), D
+
+
+def dcf(num, den):
+    """Diagonal (parallel) form for DISTINCT REAL poles: A = diag(poles), B = ones, C = residues, D = direct term."""
+    den = _trim(den)
+    n = len(den) - 1
+    num = np.atleast_1d(np.asarray(num, float)) / den[0]
+    den = den / den[0]
+    num = np.pad(num, (n + 1 - len(num), 0))
+    D = float(num[0])
+    rem = num - D * den
+    p = np.roots(den)
+    assert np.allclose(p.imag, 0, atol=1e-9) and len(set(np.round(p.real, 9))) == n, 'dcf needs distinct real poles'
+    p = p.real
+    dp = np.polyder(den)
+    K = np.array([np.polyval(rem, pi) / np.polyval(dp, pi) for pi in p])
+    return np.diag(p), np.ones((n, 1)), K.reshape(1, n), D
+
+
+def ctrb(A, B):
+    """Controllability matrix [B AB ... A^(n-1) B]."""
+    A = np.atleast_2d(np.asarray(A, float))
+    n = A.shape[0]
+    B = np.asarray(B, float).reshape(n, -1)
+    return np.hstack([np.linalg.matrix_power(A, k) @ B for k in range(n)])
+
+
+def obsv(A, C):
+    """Observability matrix [C; CA; ...; C A^(n-1)]."""
+    A = np.atleast_2d(np.asarray(A, float))
+    n = A.shape[0]
+    C = np.asarray(C, float).reshape(-1, n)
+    return np.vstack([C @ np.linalg.matrix_power(A, k) for k in range(n)])
+
+
+def rank_exact(M):
+    """Rank of a matrix with integer or rational entries (exact, by sympy)."""
+    return int(sp.Matrix(M).rank())
+
+
+def rank_num(M):
+    """Numerical rank with a tolerance scaled to the largest singular value."""
+    M = np.atleast_2d(np.asarray(M))
+    sv = np.linalg.svd(M.astype(complex) if np.iscomplexobj(M) else M.astype(float), compute_uv=False)
+    return int(np.sum(sv > 1e-9 * max(1.0, sv[0])))
+
+
+def pbh(A, B, C=None):
+    """Hautus (PBH) rank tests over the eigenvalues of A: returns (controllable, observable); observable is None if C is None."""
+    A = np.atleast_2d(np.asarray(A, float))
+    n = A.shape[0]
+    B = np.asarray(B, float).reshape(n, -1)
+    lam = np.linalg.eigvals(A)
+    ctl = all(rank_num(np.hstack([l * np.eye(n) - A, B])) == n for l in lam)
+    if C is None:
+        return ctl, None
+    C = np.asarray(C, float).reshape(-1, n)
+    return ctl, all(rank_num(np.vstack([l * np.eye(n) - A, C])) == n for l in lam)
+
+
+def gramians(A, B, C):
+    """(Wc, Wo) for a STABLE A:  A Wc + Wc A^T = -B B^T  and  A^T Wo + Wo A = -C^T C; positive definite exactly when controllable / observable."""
+    A = np.atleast_2d(np.asarray(A, float))
+    n = A.shape[0]
+    B = np.asarray(B, float).reshape(n, -1)
+    C = np.asarray(C, float).reshape(-1, n)
+    return _lyap(A, -B @ B.T), _lyap(A.T, -C.T @ C)
+
+
+def modal_gilbert(A, B, C, tol=1e-9):
+    """Diagonalising test for DISTINCT eigenvalues: (no zero row in V^-1 B, no zero column in C V) = (controllable, observable)."""
+    A = np.atleast_2d(np.asarray(A, float))
+    n = A.shape[0]
+    lam, V = np.linalg.eig(A)
+    Bd = np.linalg.solve(V, np.asarray(B, float).reshape(n, -1))
+    Cd = np.asarray(C, float).reshape(-1, n) @ V
+    sc = max(1.0, float(np.max(np.abs(Bd))), float(np.max(np.abs(Cd))))
+    return bool(np.all(np.max(np.abs(Bd), axis=1) > tol * sc)), bool(np.all(np.max(np.abs(Cd), axis=0) > tol * sc))
+
+
+def stm(A, t):
+    """State transition matrix e^(At) (scipy matrix exponential)."""
+    return _expm(np.asarray(A, float) * t)
+
+
+def stm_eig(A, t):
+    """e^(At) = V diag(e^(lambda t)) V^-1  (distinct eigenvalues)."""
+    lam, V = np.linalg.eig(np.asarray(A, float))
+    return V @ np.diag(np.exp(lam * t)) @ np.linalg.inv(V)
+
+
+def stm_ch2(A, t):
+    """Cayley-Hamilton for a 2x2 matrix with distinct eigenvalues: e^(At) = a0 I + a1 A with e^(l_i t) = a0 + a1 l_i."""
+    l1, l2 = np.linalg.eigvals(np.asarray(A, float))
+    a1 = (np.exp(l1 * t) - np.exp(l2 * t)) / (l1 - l2)
+    a0 = np.exp(l1 * t) - a1 * l1
+    return a0 * np.eye(2) + a1 * np.asarray(A, float)
+
+
+def stm_series(A, t, terms=60):
+    """e^(At) from the power series sum (At)^k / k! (good for small ||At||)."""
+    X = np.asarray(A, float) * t
+    S, term = np.eye(X.shape[0]), np.eye(X.shape[0])
+    for k in range(1, terms):
+        term = term @ X / k
+        S = S + term
+    return S
+
+
+def lead_tf(alpha, T):
+    """(num, den) of the lead section (1 + sT)/(1 + s alpha T), alpha < 1 (unit DC gain; the passive network has the extra factor alpha)."""
+    return np.array([T, 1.0]), np.array([alpha * T, 1.0])
+
+
+def lag_tf(beta, T):
+    """(num, den) of the lag section (1 + sT)/(1 + s beta T), beta > 1 (unit DC gain)."""
+    return np.array([T, 1.0]), np.array([beta * T, 1.0])
+
+
+def alpha_from_phi(phi_deg):
+    """Lead ratio alpha = (1 - sin phi)/(1 + sin phi) that gives a maximum phase lead phi."""
+    sn = np.sin(np.radians(phi_deg))
+    return float((1 - sn) / (1 + sn))
+
+
+def loop_cl(num, den):
+    """Unity negative feedback around the loop num/den: returns (num, den + num)."""
+    num, den = _trim(num), _trim(den)
+    return num, np.polyadd(den, num)
+
+
+def bandwidth_3db(num, den, wmax=1e4):
+    """First frequency at which |T(jw)| falls to |T(0)|/sqrt(2) (log scan, then bisection)."""
+    num, den = np.asarray(num, float), np.asarray(den, float)
+    w = np.logspace(-4, np.log10(wmax), 40001)
+    m = np.abs(np.polyval(num, 1j * w) / np.polyval(den, 1j * w))
+    m0 = abs(np.polyval(num, 0.0) / np.polyval(den, 0.0))
+    idx = np.nonzero(m < m0 / np.sqrt(2.0))[0]
+    if len(idx) == 0:
+        return float('inf')
+    lo, hi = w[idx[0] - 1], w[idx[0]]
+    f = lambda x: abs(np.polyval(num, 1j * x) / np.polyval(den, 1j * x)) - m0 / np.sqrt(2.0)   # noqa: E731
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if f(mid) > 0 else (lo, mid)
+    return 0.5 * (lo + hi)
