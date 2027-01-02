@@ -29,6 +29,7 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
         tools/               verify_de01.py … verify_de13.py re-check every number; make_figures_de*.py redraw the figures;
                              shared libraries (digital_lib.py, cmos_lib.py, …); build_de_pyq_map.py, de13_*.py (the map of past questions);
                              build_de_pdfs.py + print_pdf.js (rebuild the two PDFs)
+    05_Engineering_Mathematics/  Section 1 of the syllabus, in progress (13-day plan): pdf/, figures/, tools/ (vtools.py, math_pyq_data.py: the 73 mathematics questions of 2019–2026 with official keys, check_math_pyq_data.py)
 ```
 
 ## Contents
@@ -47,6 +48,7 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
 | `02_Previous_Year_Papers/2026` | Question paper + answer key | IIT Guwahati |
 | `03_Study_Plans` | `20_Day_Plan_Networks_Signals_Control.md` | 20-day plan with notes page numbers, daily checklists and links to the concept notes below |
 | `03_Study_Plans` | `Digital_Electronics_13_Day_Plan.md` | 13-day plan for the whole of Section 5 (Digital Circuits) with notes page numbers and links to the Digital concept notes below |
+| `03_Study_Plans` | `Engineering_Mathematics_13_Day_Plan.md` | 13-day plan for the whole of Section 1 (Engineering Mathematics) with notes page numbers; the concept notes are being written, one day at a time |
 
 ## Concept notes: Networks, Signals and Control (Days 1–19 so far)
 
