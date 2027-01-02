@@ -7,7 +7,7 @@ and Control is built on both.
 Digital Electronics has its own plan, with a concept note for every day: [`Digital_Electronics_13_Day_Plan.md`](Digital_Electronics_13_Day_Plan.md).
 
 **Notes** = `01_Notes/GateOPedia_EC_ShortNotes_PW_2022.pdf` (page numbers as printed in the notes).
-**Concept notes** (Days 1–16) = the notes in `04_Concept_Notes/`, linked in the Notes column below: each has worked examples, the solved past-year questions of that topic, a formula sheet and a 20-question conceptual set. Days 17–20 have no concept notes yet, so use the Gate-O-Pedia pages for them.
+**Concept notes** (Days 1–17) = the notes in `04_Concept_Notes/`, linked in the Notes column below: each has worked examples, the solved past-year questions of that topic, a formula sheet and a 20-question conceptual set. Days 18–20 have no concept notes yet, so use the Gate-O-Pedia pages for them.
 **PYQs** = previous-year questions from `02_Previous_Year_Papers/` (2019–2026) plus an older topic-wise PYQ book if you have one.
 
 ## Daily routine (about 6 hours)
@@ -61,7 +61,7 @@ With only 3–4 hours a day, keep blocks 3 and 4 and shorten block 2. Problems m
 | 14 | Transfer function, feedback principle, block diagram reduction, signal flow graph and Mason's gain formula | 4.1 – 4.7. **Concept note:** [`Day14_Transfer_Functions_Block_Diagrams_and_SFG.md`](../04_Concept_Notes/04_Control_Systems/Day14_Transfer_Functions_Block_Diagrams_and_SFG.md) and [`Day14_Conceptual_Questions.md`](../04_Concept_Notes/04_Control_Systems/Day14_Conceptual_Questions.md) (5 past questions, 8 marks) | ☐ |
 | 15 | Time response: first- and second-order systems, damping, rise time, peak overshoot, settling time | 4.8 – 4.26. **Concept note:** [`Day15_Time_Response_of_First_and_Second_Order_Systems.md`](../04_Concept_Notes/04_Control_Systems/Day15_Time_Response_of_First_and_Second_Order_Systems.md) and [`Day15_Conceptual_Questions.md`](../04_Concept_Notes/04_Control_Systems/Day15_Conceptual_Questions.md) (3 past questions, 6 marks) | ☐ |
 | 16 | Steady-state error (system type, error constants), Routh–Hurwitz stability | 4.27 – 4.37. **Concept note:** [`Day16_Steady_State_Error_and_Routh_Hurwitz_Stability.md`](../04_Concept_Notes/04_Control_Systems/Day16_Steady_State_Error_and_Routh_Hurwitz_Stability.md) and [`Day16_Conceptual_Questions.md`](../04_Concept_Notes/04_Control_Systems/Day16_Conceptual_Questions.md) (11 past questions, 20 marks) | ☐ |
-| 17 | Root locus: rules, breakaway points, imaginary-axis crossing, effect of adding poles and zeros | 4.38 – 4.45 | ☐ |
+| 17 | Root locus: rules, breakaway points, imaginary-axis crossing, effect of adding poles and zeros | 4.38 – 4.45. **Concept note:** [`Day17_Root_Locus.md`](../04_Concept_Notes/04_Control_Systems/Day17_Root_Locus.md) and [`Day17_Conceptual_Questions.md`](../04_Concept_Notes/04_Control_Systems/Day17_Conceptual_Questions.md) (5 past questions, 8 marks) | ☐ |
 | 18 | Frequency response: Bode plot, polar plot, gain and phase margin, Nyquist criterion | 4.46 – 4.67 | ☐ |
 | 19 | State-space model, state transition matrix, solution of state equation, controllability and observability. Lead/lag compensators and PID | 4.68 – 4.81 | ☐ |
 

@@ -398,3 +398,163 @@ def imag_axis_roots(coeffs):
         for f, mult in _sp.factor_list(g.as_expr(), x)[1]:
             total += mult * _sp.Poly(f, x).count_roots(None, 0)
     return origin + 2 * total
+
+
+# ============================================================================================ Day 17: root locus
+from scipy.optimize import linear_sum_assignment as _lsa  # noqa: E402
+
+
+def rl_poly(num, den, K):
+    """Characteristic polynomial den + K num of the loop K num/den in negative feedback (coefficient lists, highest power first)."""
+    return np.polyadd(np.atleast_1d(np.asarray(den, float)), K * np.atleast_1d(np.asarray(num, float)))
+
+
+def rl_roots(num, den, K):
+    """Closed-loop poles of the loop K num/den for one value of K (K < 0 gives the complementary locus)."""
+    return np.roots(rl_poly(num, den, K))
+
+
+def rl_branches(num, den, Ks):
+    """Closed-loop poles for every K in Ks, matched from one K to the next (nearest neighbour, optimal assignment),
+    so that each column of the result is one branch of the locus. Used for the figures."""
+    Ks = np.asarray(Ks, float)
+    out = None
+    for i, K in enumerate(Ks):
+        r = np.roots(rl_poly(num, den, K))
+        if out is None:
+            out = np.empty((len(Ks), len(r)), complex)
+            out[0] = r
+            continue
+        rows, cols = _lsa(np.abs(out[i - 1][:, None] - r[None, :]))
+        out[i, rows] = r[cols]
+    return out
+
+
+def wrap180(deg):
+    """Angle in degrees wrapped to (-180, 180]."""
+    d = (np.asarray(deg, float) + 180.0) % 360.0 - 180.0
+    return np.where(d == -180.0, 180.0, d)
+
+
+def angle_F(s0, zeros, poles):
+    """Angle of F(s0) = prod(s0 - z)/prod(s0 - p) in degrees, wrapped to (-180, 180]."""
+    a = sum(np.degrees(np.angle(s0 - z)) for z in zeros) - sum(np.degrees(np.angle(s0 - p)) for p in poles)
+    return float(wrap180(a))
+
+
+def k_at(s0, zeros, poles):
+    """Gain of the magnitude condition at s0: prod|s0 - p| / prod|s0 - z| (loop K prod(s - z)/prod(s - p))."""
+    return float(np.prod([abs(s0 - p) for p in poles]) / np.prod([abs(s0 - z) for z in zeros]))
+
+
+def on_locus(s0, zeros, poles, crl=False, tol=1e-6):
+    """Angle test: s0 lies on the direct locus iff angle F = 180 (mod 360); on the complementary locus iff angle F = 0 (mod 360)."""
+    a = angle_F(s0, zeros, poles)
+    return abs(a) < tol if crl else abs(abs(a) - 180.0) < tol
+
+
+def asymptotes(zeros, poles, crl=False):
+    """(centroid, sorted angles in degrees) of the asymptotes: (2q + 1) 180/(P - Z) for the direct locus, 2q 180/(P - Z) for the complementary."""
+    m = len(poles) - len(zeros)
+    assert m > 0
+    c = float((np.sum(poles) - np.sum(zeros)).real / m)
+    ang = wrap180((2 * np.arange(m) + (0 if crl else 1)) * 180.0 / m)
+    return c, np.sort(ang)
+
+
+def n_right(x, zeros, poles):
+    """Number of real poles and zeros (multiplicity counted) to the right of the real point x."""
+    return sum(1 for r in list(zeros) + list(poles) if abs(np.imag(r)) < 1e-12 and np.real(r) > x + 1e-12)
+
+
+def real_axis_on_locus(x, zeros, poles, crl=False):
+    """Real-axis rule: the direct locus lies to the left of an odd number of real poles and zeros, the complementary locus to the left of an even number."""
+    n = n_right(x, zeros, poles)
+    return n % 2 == 0 if crl else n % 2 == 1
+
+
+def gain_real(x, num, den):
+    """K = -den(x)/num(x) for which the real point x is a closed-loop pole."""
+    return float(-np.polyval(den, x) / np.polyval(num, x))
+
+
+def breakpoint_poly(num, den):
+    """Coefficients of B(s) = den num' - den' num: the roots of B are the candidate break points, because K(s) = -den/num has dK/ds = B/num^2."""
+    N, D = np.poly1d(np.atleast_1d(num)), np.poly1d(np.atleast_1d(den))
+    return (D * N.deriv() - D.deriv() * N).coeffs
+
+
+def breakpoints(num, den):
+    """[(s0, K0, kind)] for the real roots s0 of dK/ds = 0: K0 = -den(s0)/num(s0); kind = 'direct' (K0 > 0) or 'complementary' (K0 < 0).
+    Also 'max' / 'min' : K has a local maximum (break-away) or minimum (break-in) along the real axis at s0 (sign of B'(s0)).
+    Roots of B at a multiple pole or multiple zero (K = 0 or infinity) are not break points and are left out."""
+    B = np.poly1d(breakpoint_poly(num, den))
+    out = []
+    for r in B.roots:
+        if abs(r.imag) < 1e-9:
+            s0 = float(r.real)
+            with np.errstate(divide='ignore', invalid='ignore'):
+                K0 = gain_real(s0, num, den)
+            if not np.isfinite(K0) or abs(K0) < 1e-9 or abs(K0) > 1e9:
+                continue                                    # a multiple pole (K = 0) or multiple zero (K = infinity): m branches meet there, it is not a break point
+            kind = 'direct' if K0 > 0 else 'complementary'
+            extremum = 'max' if np.polyval(B.deriv(), s0) * np.polyval(num, s0) ** -2 < 0 else 'min'
+            out.append((s0, K0, kind, extremum))
+    return sorted(out)
+
+
+def _others(points, p0):
+    """The list without one occurrence of p0."""
+    pts = list(points)
+    i = int(np.argmin([abs(p - p0) for p in pts]))
+    assert abs(pts[i] - p0) < 1e-9
+    del pts[i]
+    return pts
+
+
+def angle_departure(p0, zeros, poles, crl=False):
+    """Angle (degrees) at which a branch leaves the simple pole p0: 180 - (sum of angles from the other poles - sum from the zeros) for the
+    direct locus; 0 - (...) for the complementary locus. Angles are measured from the positive real axis."""
+    phi_p = sum(np.degrees(np.angle(p0 - p)) for p in _others(poles, p0))
+    phi_z = sum(np.degrees(np.angle(p0 - z)) for z in zeros)
+    return float(wrap180((0.0 if crl else 180.0) - (phi_p - phi_z)))
+
+
+def angle_arrival(z0, zeros, poles, crl=False):
+    """Angle (degrees) from which a branch arrives at the simple zero z0: 180 - (sum of angles from the other zeros - sum from the poles)
+    for the direct locus; 0 - (...) for the complementary."""
+    phi_z = sum(np.degrees(np.angle(z0 - z)) for z in _others(zeros, z0))
+    phi_p = sum(np.degrees(np.angle(z0 - p)) for p in poles)
+    return float(wrap180((0.0 if crl else 180.0) - (phi_z - phi_p)))
+
+
+def _jw_parts(coeffs):
+    """Real and imaginary parts, as polynomials in w, of the polynomial with the given coefficients evaluated at s = jw."""
+    c = np.atleast_1d(np.asarray(coeffs, float))
+    n = len(c) - 1
+    re = np.zeros(n + 1)
+    im = np.zeros(n + 1)
+    for i, a in enumerate(c):
+        k = n - i                                    # power of s
+        sign = (-1.0) ** (k // 2)
+        if k % 2 == 0:
+            re[n - k] = a * sign                     # coefficient of w^k
+        else:
+            im[n - k] = a * sign
+    return np.poly1d(re), np.poly1d(im)
+
+
+def jw_crossings(num, den, tol=1e-9):
+    """[(w, K)] with w > 0 such that den(jw) + K num(jw) = 0 for a real K (K of either sign): eliminate K, Im[den conj(num)] = 0,
+    then K = -Re[den conj(num)] / |num|^2. A crossing of the direct locus has K > 0, of the complementary locus K < 0."""
+    Dr, Di = _jw_parts(den)
+    Nr, Ni = _jw_parts(num)
+    f = Di * Nr - Dr * Ni
+    out = []
+    for w in np.roots(f.coeffs) if f.order > 0 else []:
+        if abs(w.imag) < 1e-7 and w.real > 1e-9:
+            w = float(w.real)
+            n2 = Nr(w) ** 2 + Ni(w) ** 2
+            if n2 > tol:
+                out.append((w, float(-(Dr(w) * Nr(w) + Di(w) * Ni(w)) / n2)))
+    return sorted(out)
