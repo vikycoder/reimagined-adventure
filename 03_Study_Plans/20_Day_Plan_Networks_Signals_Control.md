@@ -7,7 +7,7 @@ and Control is built on both.
 Digital Electronics has its own plan, with a concept note for every day: [`Digital_Electronics_13_Day_Plan.md`](Digital_Electronics_13_Day_Plan.md).
 
 **Notes** = `01_Notes/GateOPedia_EC_ShortNotes_PW_2022.pdf` (page numbers as printed in the notes).
-**Concept notes** (Days 1–11) = the notes in `04_Concept_Notes/`, linked in the Notes column below: each has worked examples, the solved past-year questions of that topic, a formula sheet and a 20-question conceptual set. Days 12–20 have no concept notes yet, so use the Gate-O-Pedia pages for them.
+**Concept notes** (Days 1–12) = the notes in `04_Concept_Notes/`, linked in the Notes column below: each has worked examples, the solved past-year questions of that topic, a formula sheet and a 20-question conceptual set. Days 13–20 have no concept notes yet, so use the Gate-O-Pedia pages for them.
 **PYQs** = previous-year questions from `02_Previous_Year_Papers/` (2019–2026) plus an older topic-wise PYQ book if you have one.
 
 ## Daily routine (about 6 hours)
@@ -47,7 +47,7 @@ With only 3–4 hours a day, keep blocks 3 and 4 and shorten block 2. Problems m
 | 9 | Continuous-time Fourier series: coefficients, symmetry, Parseval's theorem | 3.23 – 3.33. **Concept note:** [`Day09_Fourier_Series.md`](../04_Concept_Notes/02_Signals_and_Systems/Day09_Fourier_Series.md) and [`Day09_Conceptual_Questions.md`](../04_Concept_Notes/02_Signals_and_Systems/Day09_Conceptual_Questions.md) | ☐ |
 | 10 | Fourier transform and its properties, sampling theorem, aliasing, reconstruction | 3.34 – 3.41, 3.65 – 3.68. **Concept note:** [`Day10_Fourier_Transform_and_Sampling.md`](../04_Concept_Notes/02_Signals_and_Systems/Day10_Fourier_Transform_and_Sampling.md) and [`Day10_Conceptual_Questions.md`](../04_Concept_Notes/02_Signals_and_Systems/Day10_Conceptual_Questions.md) | ☐ |
 | 11 | Laplace transform: ROC, poles and zeros, causality and stability from ROC, frequency response. **Group delay and phase delay** (not in the handbook; built in §8 of the concept note) | 3.42 – 3.50. **Concept note:** [`Day11_Laplace_Transform.md`](../04_Concept_Notes/02_Signals_and_Systems/Day11_Laplace_Transform.md) and [`Day11_Conceptual_Questions.md`](../04_Concept_Notes/02_Signals_and_Systems/Day11_Conceptual_Questions.md) | ☐ |
-| 12 | Z-transform: ROC, inverse z-transform, discrete-time system analysis. DTFT | 3.51 – 3.64 | ☐ |
+| 12 | Z-transform: ROC, inverse z-transform, discrete-time system analysis. DTFT | 3.51 – 3.64. **Concept note:** [`Day12_Z_Transform_and_DTFT.md`](../04_Concept_Notes/02_Signals_and_Systems/Day12_Z_Transform_and_DTFT.md) and [`Day12_Conceptual_Questions.md`](../04_Concept_Notes/02_Signals_and_Systems/Day12_Conceptual_Questions.md) | ☐ |
 | 13 | DFT (N-point DFT, circular convolution). **FIR and IIR filter design** (window method, bilinear transform; not in the notes). Then a timed Signals PYQ set | 3.69 – 3.76 | ☐ |
 
 **High-frequency PYQ areas:** convolution, system properties, Fourier transform properties, sampling, z-transform ROC, DFT.
