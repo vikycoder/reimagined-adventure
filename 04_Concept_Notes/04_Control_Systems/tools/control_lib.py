@@ -279,3 +279,122 @@ def ramp2(zeta, wn, t):
     wd = wn * np.sqrt(1 - zeta ** 2)
     phi = np.arccos(zeta)
     return t - 2 * zeta / wn + np.exp(-zeta * wn * t) / (wn * np.sqrt(1 - zeta ** 2)) * np.sin(wd * t + 2 * phi)
+
+
+# ============================================================================================ Day 16: steady-state error and Routh-Hurwitz
+from fractions import Fraction as _Fr  # noqa: E402
+
+
+def _sign_changes(col):
+    sg = [(x > 0) - (x < 0) for x in col]
+    assert 0 not in sg, 'a zero in the first column'
+    return sum(1 for i in range(len(sg) - 1) if sg[i] != sg[i + 1])
+
+
+def routh(coeffs, eps=_Fr(1, 10 ** 6)):
+    """Routh array of the polynomial with the given coefficients (highest power first; ints or Fractions; exact arithmetic).
+
+    Rules implemented: a zero first element (the rest of the row not zero) is replaced by +eps; a row of zeros is replaced by the
+    derivative of the auxiliary polynomial formed from the row above; roots at the origin are divided out first and counted as
+    imaginary-axis roots.  Counting: RHP roots = sign changes in the whole first column; imaginary-axis roots (other than the origin) =
+    degree of the highest auxiliary polynomial - 2 * (sign changes from its row downwards); LHP roots = the rest.
+    Returns a dict: rows (list of lists of Fractions), col, n_lhp, n_imag, n_rhp, eps_cases, zero_rows, aux, origin, degree."""
+    a = [_Fr(c) for c in coeffs]
+    while a and a[0] == 0:
+        a.pop(0)
+    assert a, 'the zero polynomial'
+    if a[0] < 0:
+        a = [-c for c in a]
+    origin = 0
+    while len(a) > 1 and a[-1] == 0:
+        a.pop()
+        origin += 1
+    n = len(a) - 1
+    out = dict(rows=[], col=[], n_lhp=0, n_imag=origin, n_rhp=0, eps_cases=0, zero_rows=0, aux=[], origin=origin, degree=n)
+    if n == 0:
+        return out
+    w = n // 2 + 1
+    rows = [a[0::2] + [_Fr(0)] * (w - len(a[0::2])), a[1::2] + [_Fr(0)] * (w - len(a[1::2]))]
+    aux = []                                       # (index of the row that holds A(s), degree of A)
+
+    def fix(i):
+        row = rows[i]
+        if all(x == 0 for x in row):               # a row of zeros: derivative of the auxiliary polynomial of the row above
+            p = n - (i - 1)
+            up = rows[i - 1]
+            out['zero_rows'] += 1
+            aux.append((i - 1, p))
+            rows[i] = [(p - 2 * j) * up[j] for j in range(w)]
+        elif row[0] == 0:                          # a zero first element, the rest not zero
+            out['eps_cases'] += 1
+            rows[i] = [eps] + row[1:]
+
+    fix(1)
+    for i in range(2, n + 1):
+        p1, p2 = rows[i - 1], rows[i - 2]
+        rows.append([(p1[0] * p2[j + 1] - p2[0] * p1[j + 1]) / p1[0] if j + 1 < w else _Fr(0) for j in range(w)])
+        fix(i)
+    col = [r[0] for r in rows]
+    total = _sign_changes(col)
+    n_imag_nz = 0
+    if aux:
+        i1, d1 = aux[0]
+        n_imag_nz = d1 - 2 * _sign_changes(col[i1:])
+    out.update(rows=rows, col=col, aux=aux, n_rhp=total, n_imag=origin + n_imag_nz, n_lhp=n - n_imag_nz - total)
+    return out
+
+
+def roots_lir(coeffs, tol=1e-7):
+    """(left, imaginary, right) root counts of a polynomial by numerical root finding (a cross-check for routh)."""
+    r = np.roots(np.asarray(coeffs, float))
+    return int(np.sum(r.real < -tol)), int(np.sum(np.abs(r.real) <= tol)), int(np.sum(r.real > tol))
+
+
+def poly_from_factors(*factors):
+    """Product of polynomials given as coefficient lists (highest power first), with integer arithmetic."""
+    p = [1]
+    for f in factors:
+        p = [int(x) for x in np.polymul(p, f)]
+    return p
+
+
+def err_unity(numG, denG):
+    """E(s)/R(s) = 1/(1 + G) for unity negative feedback around numG/denG, as (num, den)."""
+    numG = np.atleast_1d(np.asarray(numG, float))
+    denG = np.atleast_1d(np.asarray(denG, float))
+    return denG, np.polyadd(denG, numG)
+
+
+def err_resp(numE, denE, kind, t):
+    """Error e(t) for the input t^kind/kind! (kind 0: unit step, 1: unit ramp, 2: unit parabola t^2/2)
+    when E(s)/R(s) = numE/denE; by simulation (the step response of E(s)/s^kind)."""
+    den = np.polymul(np.asarray(denE, float), np.r_[1.0, np.zeros(kind)])
+    return _signal.step(_signal.TransferFunction(np.asarray(numE, float), den), T=t)[1]
+
+
+def imag_axis_roots(coeffs):
+    """Number of roots ON the imaginary axis (the origin included, multiplicities counted), found exactly (rational arithmetic).
+
+    Write D(s) = E(s^2) + s O(s^2) with real polynomials E, O.  s = j w with w != 0 is a root iff E(-w^2) = 0 and O(-w^2) = 0,
+    i.e. iff E(x) and O(x) share a root x = -w^2 < 0; the multiplicity of that common root is the multiplicity of +-j w in D.
+    """
+    import sympy as _sp
+    a = [_sp.Rational(c.numerator, c.denominator) if isinstance(c, _Fr) else _sp.Rational(c) for c in coeffs]
+    while a and a[0] == 0:
+        a.pop(0)
+    origin = 0
+    while len(a) > 1 and a[-1] == 0:
+        a.pop()
+        origin += 1
+    n = len(a) - 1
+    if n == 0:
+        return origin
+    x = _sp.Symbol('x')
+    E = _sp.Poly(sum(a[i] * x ** ((n - i) // 2) for i in range(n + 1) if (n - i) % 2 == 0), x)
+    O = _sp.Poly(sum(a[i] * x ** ((n - i - 1) // 2) for i in range(n + 1) if (n - i) % 2 == 1), x)
+    g = E if O.is_zero else _sp.gcd(E, O)
+    total = 0
+    if g.degree() > 0:
+        for f, mult in _sp.factor_list(g.as_expr(), x)[1]:
+            total += mult * _sp.Poly(f, x).count_roots(None, 0)
+    return origin + 2 * total
