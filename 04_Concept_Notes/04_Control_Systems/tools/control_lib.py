@@ -174,3 +174,108 @@ def random_sfg(rng, n=6, p=0.4, gmax=3):
                 gain = int(rng.integers(1, gmax + 1)) * int(rng.choice([-1, 1]))
                 G.add(u, v, gain)
     return G
+
+
+# ============================================================================================ Day 15: time response
+from scipy import signal as _signal  # noqa: E402
+
+
+def step_resp(num, den, t):
+    """Unit-step response of num/den (coefficient lists) on the time grid t, by scipy (matrix exponentials, no formulas)."""
+    return _signal.step(_signal.TransferFunction(num, den), T=t)[1]
+
+
+def impulse_resp(num, den, t):
+    return _signal.impulse(_signal.TransferFunction(num, den), T=t)[1]
+
+
+def ramp_resp(num, den, t):
+    """Unit-ramp response: the step response of H(s)/s, integrated numerically is avoided: use num/(den * s)."""
+    return _signal.step(_signal.TransferFunction(num, np.polymul(den, [1, 0])), T=t)[1]
+
+
+def step_metrics(num, den, tend=None, n=400001, band=0.02):
+    """Measured step-response specifications: final value, peak value and time, percent overshoot, the 0-100 % rise time
+    (first crossing of the final value), the 10-90 % rise time, and the settling time into +- band of the final value.
+    Everything is read off a dense simulation, so it does not rely on the standard formulas."""
+    num = np.atleast_1d(np.asarray(num, float))
+    den = np.atleast_1d(np.asarray(den, float))
+    poles = np.roots(den)
+    assert np.all(poles.real < 0), 'unstable: no final value'
+    if tend is None:
+        tend = 12.0 / min(-poles.real)
+    t = np.linspace(0, tend, n)
+    y = step_resp(num, den, t)
+    yss = num[-1] / den[-1]
+    k = int(np.argmax(y))
+    out = {'yss': yss, 'ypeak': y[k], 'tpeak': t[k], 'Mp': max(0.0, (y[k] - yss) / yss * 100.0)}
+    # 0-100 %: first time y reaches yss
+    idx = np.nonzero(y >= yss)[0]
+    out['tr_0_100'] = t[idx[0]] if idx.size else np.nan
+    t10 = t[np.nonzero(y >= 0.1 * yss)[0][0]]
+    t90 = t[np.nonzero(y >= 0.9 * yss)[0][0]]
+    out['tr_10_90'] = t90 - t10
+    outside = np.nonzero(np.abs(y - yss) > band * abs(yss))[0]
+    out['ts'] = t[outside[-1] + 1] if outside.size else 0.0
+    out['t'], out['y'] = t, y
+    return out
+
+
+def time_to_reach(num, den, frac, tend=None, n=400001):
+    """First time at which the step response reaches frac * (final value)."""
+    num = np.atleast_1d(np.asarray(num, float))
+    den = np.atleast_1d(np.asarray(den, float))
+    if tend is None:
+        tend = 12.0 / min(-np.roots(den).real)
+    t = np.linspace(0, tend, n)
+    y = step_resp(num, den, t)
+    yss = num[-1] / den[-1]
+    return t[np.nonzero(y >= frac * yss)[0][0]]
+
+
+def lsim_resp(num, den, u, t):
+    """Response of num/den to an arbitrary input samples u on the (equally spaced) grid t."""
+    return _signal.lsim(_signal.TransferFunction(num, den), U=u, T=t)[1]
+
+
+def overshoot_pct(zeta):
+    """Percent overshoot of the standard second-order step response, 0 <= zeta < 1."""
+    return 100.0 * np.exp(-np.pi * zeta / np.sqrt(1.0 - zeta ** 2))
+
+
+def zeta_from_overshoot(Mp_pct):
+    """Damping ratio that gives the percent overshoot Mp_pct (0 < Mp_pct < 100)."""
+    L = np.log(Mp_pct / 100.0)
+    return -L / np.sqrt(np.pi ** 2 + L ** 2)
+
+
+def step2(zeta, wn, t):
+    """Closed-form unit-step response of wn^2 / (s^2 + 2 zeta wn s + wn^2) for every damping case."""
+    t = np.asarray(t, float)
+    if zeta == 0:
+        return 1 - np.cos(wn * t)
+    if 0 < zeta < 1:
+        wd = wn * np.sqrt(1 - zeta ** 2)
+        phi = np.arccos(zeta)
+        return 1 - np.exp(-zeta * wn * t) / np.sqrt(1 - zeta ** 2) * np.sin(wd * t + phi)
+    if zeta == 1:
+        return 1 - (1 + wn * t) * np.exp(-wn * t)
+    if zeta > 1:
+        r = wn * np.sqrt(zeta ** 2 - 1)
+        p1, p2 = wn * zeta - r, wn * zeta + r          # slow and fast pole magnitudes
+        return 1 - (p2 * np.exp(-p1 * t) - p1 * np.exp(-p2 * t)) / (p2 - p1)
+    raise ValueError('zeta < 0: the response grows; use the simulation')
+
+
+def impulse2(zeta, wn, t):
+    """Closed-form unit-impulse response of wn^2 / (s^2 + 2 zeta wn s + wn^2), 0 < zeta < 1."""
+    wd = wn * np.sqrt(1 - zeta ** 2)
+    return wn / np.sqrt(1 - zeta ** 2) * np.exp(-zeta * wn * np.asarray(t, float)) * np.sin(wd * np.asarray(t, float))
+
+
+def ramp2(zeta, wn, t):
+    """Closed-form unit-ramp response of wn^2 / (s^2 + 2 zeta wn s + wn^2), 0 < zeta < 1."""
+    t = np.asarray(t, float)
+    wd = wn * np.sqrt(1 - zeta ** 2)
+    phi = np.arccos(zeta)
+    return t - 2 * zeta / wn + np.exp(-zeta * wn * t) / (wn * np.sqrt(1 - zeta ** 2)) * np.sin(wd * t + 2 * phi)

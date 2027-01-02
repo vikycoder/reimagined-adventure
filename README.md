@@ -20,9 +20,9 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
     02_Signals_and_Systems/  Days 7–13 so far: a note and a 20-question set per day, plus a Day 13 timed set of real Signals questions
         figures/
         tools/               verify_day07.py … verify_day13.py, signals_lib.py (system-property tester), make_timed_set_day13.py
-    04_Control_Systems/      Days 14–19 (in progress): a note and a 20-question set per day
+    04_Control_Systems/      Days 14–15 so far: a note and a 20-question set per day
         figures/
-        tools/               verify_day14.py …, control_lib.py (block-diagram algebra, signal-flow graphs and Mason's formula checked against a nodal solver), make_figures_day14.py
+        tools/               verify_day14.py, verify_day15.py …, vtools.py (the checks shared from Day 15 on: past-year table and question file against the official keys), control_lib.py (block-diagram algebra, signal-flow graphs and Mason's formula checked against a nodal solver; step, impulse and ramp responses and step-response measurements), make_figures_day14.py, make_figures_day15.py
     03_Digital_Electronics/  Days 1–13: a note and a 20-question set per day, plus a Day 13 revision note and mock test
         pdf/                 the two ready-to-read PDFs (all notes; all question sets with the answers open)
         figures/
@@ -48,7 +48,7 @@ Study material for GATE 2027 EC (organising institute: IIT Madras).
 | `03_Study_Plans` | `20_Day_Plan_Networks_Signals_Control.md` | 20-day plan with notes page numbers, daily checklists and links to the concept notes below |
 | `03_Study_Plans` | `Digital_Electronics_13_Day_Plan.md` | 13-day plan for the whole of Section 5 (Digital Circuits) with notes page numbers and links to the Digital concept notes below |
 
-## Concept notes: Networks, Signals and Control (Days 1–14 so far)
+## Concept notes: Networks, Signals and Control (Days 1–15 so far)
 
 Each day has a **note** (concepts, worked examples, solved past-year questions with the official answers, practice problems, a list of the mistakes that cost marks, a one-page formula sheet, a self-test and a sources section) and a set of **20 GATE-style conceptual questions** (MCQ, MSQ and NAT, each testing one idea, with an answer key and full solutions). Start each day with the note, then take the question set.
 
@@ -68,8 +68,9 @@ Each day has a **note** (concepts, worked examples, solved past-year questions w
 | 12 | [`Day12_Z_Transform_and_DTFT.md`](04_Concept_Notes/02_Signals_and_Systems/Day12_Z_Transform_and_DTFT.md) | [`Day12_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day12_Conceptual_Questions.md) | The z-transform and its region of convergence (a ring), pairs and properties, inverse transforms, initial- and final-value theorems, `H(z)`, causality and stability (the unit circle, the second-order triangle), the unilateral transform and initial conditions, the DTFT (existence, pairs, properties, Parseval), frequency response from the pole-zero plot, all-pass, minimum-phase and linear-phase systems, periodicity of discrete-time sinusoids |
 | 13 | [`Day13_DFT_FFT_and_Filter_Design.md`](04_Concept_Notes/02_Signals_and_Systems/Day13_DFT_FFT_and_Filter_Design.md) | [`Day13_Conceptual_Questions.md`](04_Concept_Notes/02_Signals_and_Systems/Day13_Conceptual_Questions.md) | The N-point DFT (matrix, bins, properties, the DFT of the DFT), circular against linear convolution and block convolution, resolution, zero-padding, leakage and windows, the FFT (radix-2 decimation in time and in frequency, operation counts, bit reversal, the six-point graph), FIR filters (the four linear-phase types), the window method, IIR design (Butterworth, impulse invariance, the bilinear transform and pre-warping). **Not in the handbook: the FIR and IIR design sections are built and numerically checked here.** Also a timed set of 24 real Signals questions from Days 7–13 (41 marks, 75 minutes): [`Day13_Timed_Signals_PYQ_Set.md`](04_Concept_Notes/02_Signals_and_Systems/Day13_Timed_Signals_PYQ_Set.md) |
 | 14 | [`Day14_Transfer_Functions_Block_Diagrams_and_SFG.md`](04_Concept_Notes/04_Control_Systems/Day14_Transfer_Functions_Block_Diagrams_and_SFG.md) | [`Day14_Conceptual_Questions.md`](04_Concept_Notes/04_Control_Systems/Day14_Conceptual_Questions.md) | Control Systems I: the components of a control loop, open against closed loop and the feedback principle, the transfer function (zero initial conditions, poles and zeros, the force–voltage and force–current analogies, the armature-controlled DC motor), block-diagram algebra (series, parallel, positive and negative feedback, moving summers and take-off points, the loading caveat), disturbances and MIMO, what feedback does (sensitivity, the gain–bandwidth trade, rate feedback), signal-flow graphs and Mason's gain formula with its special cases. **All 5 past questions on these tools (8 marks: 2019 Q32, 2021 Q13, 2023 Q42, 2025 Q56, 2026 Q19) are solved with the official answers.** The handbook's rule that a unity self-loop on an intermediate node "can be ignored" is flagged as a convention, not mathematics |
+| 15 | [`Day15_Time_Response_of_First_and_Second_Order_Systems.md`](04_Concept_Notes/04_Control_Systems/Day15_Time_Response_of_First_and_Second_Order_Systems.md) | [`Day15_Conceptual_Questions.md`](04_Concept_Notes/04_Control_Systems/Day15_Conceptual_Questions.md) | Control Systems II: the test signals and the pole ↔ mode map, first-order systems (time constant, rise, delay and settling time, the ramp lag, how feedback changes the time constant), the standard second-order system (`ζ`, `ω_n`, pole geometry in the s-plane, the damping cases), the step-response specifications (peak time, overshoot, rise time, settling time, decay ratio) and how to read `ζ` and `ω_n` off a plot, the critically damped, overdamped and undamped cases, the impulse and ramp responses, the effect of gain, rate feedback and PD control, the effect of a zero or an extra pole, the dominant-pole rule, and stability of a second-order polynomial. **All 3 past questions on these tools (6 marks: 2019 Q31, 2022 Q50, 2025 Q36) are solved with the official answers.** For 2019 Q31 the key (B) is a scanned image read by eye, and the exact time (4.52 s) is not one of the options, so the official answer is the nearest option (4.50). The handbook's rise-time conventions and its impulse-response extrema are flagged where they differ from what the formulas mean |
 
-Days 15–20 (the rest of Control Systems and the combined test) have **no concept notes yet**; the plan points to the Gate-O-Pedia pages for them.
+Days 16–20 (the rest of Control Systems and the combined test) have **no concept notes yet**; the plan points to the Gate-O-Pedia pages for them.
 
 ## Concept notes: Digital Electronics (Days 1–13)
 
@@ -112,6 +113,12 @@ python3 tools/check_tables.py 01_Network_Theory/*.md 02_Signals_and_Systems/*.md
 ```bash
 cd 04_Concept_Notes/04_Control_Systems/tools && python3 verify_day14.py
 cd ../.. && python3 tools/check_question_file.py 04_Control_Systems/Day14_Conceptual_Questions.md
+python3 tools/check_tables.py 04_Control_Systems/*.md
+```
+
+```bash
+cd 04_Concept_Notes/04_Control_Systems/tools && python3 verify_day15.py
+cd ../.. && python3 tools/check_question_file.py 04_Control_Systems/Day15_Conceptual_Questions.md
 python3 tools/check_tables.py 04_Control_Systems/*.md
 ```
 
